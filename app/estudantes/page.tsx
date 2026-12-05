@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client';
 type ClassOption = { id: string; name: string; grade: string | null };
 type Student = {
   id: string;
+  class_id: string | null;
   full_name: string;
   registration_code: string | null;
   grade: string | null;

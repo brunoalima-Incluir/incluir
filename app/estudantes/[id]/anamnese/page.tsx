@@ -121,6 +121,10 @@ export default function AnamnesisPage() {
     setSaving(false);
   }
 
+  function handlePrint() {
+    window.print();
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void saveRecord('em_preenchimento');
@@ -135,9 +139,31 @@ export default function AnamnesisPage() {
       {loading ? <section className="students-list-panel"><div className="students-empty">Carregando anamnese…</div></section> : student ? <>
         <section className="students-heading">
           <div><span className="students-eyebrow">ACOMPANHAMENTO INDIVIDUAL</span><h1>Anamnese</h1><p>{student.full_name} · {student.grade || 'Ano/série não informado'} · RA: {student.registration_code || 'Não informado'}</p></div>
-          <span className={`student-status ${status === 'concluida' ? 'student-status-elegivel' : 'student-status-em_investigacao'}`}>{status === 'concluida' ? 'Concluída' : 'Em preenchimento'}</span>
+          <div className="anamnesis-heading-actions"><span className={`student-status ${status === 'concluida' ? 'student-status-elegivel' : 'student-status-em_investigacao'}`}>{status === 'concluida' ? 'Concluída' : 'Em preenchimento'}</span><button className="students-secondary-button print-action" type="button" onClick={handlePrint}>Gerar PDF / Imprimir</button></div>
         </section>
-        <div className="anamnesis-intro"><strong>Registro de informações compartilhadas pela família</strong><p>A anamnese reúne relatos e informações para compreender o contexto do estudante e planejar apoios. Não é instrumento de diagnóstico. Preencha apenas o que foi informado; deixe em branco o que não foi perguntado ou não se aplica.</p></div>
+        <div className="anamnesis-intro"><strong>Registro de informações compartilhadas pela família</strong><p>A anamnese reúne relatos e informações para compreender o contexto do estudante e planejar apoios. Não é instrumento de diagnóstico. Preencha apenas o que foi informado; deixe em branco o que não foi perguntado ou não se aplica.</p></div>\n        <article className="print-document" aria-label="Documento para impressão">
+          <header className="print-document-header">
+            <div className="print-document-brand">INCLUir</div>
+            <div><strong>REGISTRO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</strong><span>Anamnese – informações compartilhadas pela família</span></div>
+          </header>
+          <section className="print-student-identification">
+            <h2>Identificação do estudante</h2>
+            <p><strong>Estudante:</strong> {student.full_name}</p>
+            <p><strong>Ano / Série:</strong> {student.grade || 'Não informado'} <strong>RA:</strong> {student.registration_code || 'Não informado'}</p>
+            <p><strong>Data da entrevista:</strong> {form.interview_date ? new Date(`${form.interview_date}T12:00:00`).toLocaleDateString('pt-BR') : 'Não informada'}</p>
+            <p><strong>Situação do registro:</strong> {status === 'concluida' ? 'Concluída' : 'Em preenchimento'}</p>
+          </section>
+          {sections.map((section) => {
+            const filledFields = section.fields.filter((field) => form[field.key].trim());
+            if (!filledFields.length) return null;
+            return <section className="print-anamnesis-section" key={section.title}>
+              <h2>{section.title}</h2>
+              {filledFields.map((field) => <div className="print-anamnesis-field" key={field.key}><h3>{field.label}</h3><p>{form[field.key]}</p></div>)}
+            </section>;
+          })}
+          <p className="print-document-note">Documento de registro pedagógico. As informações apresentadas correspondem aos relatos registrados, sem finalidade diagnóstica.</p>
+          <footer className="print-document-footer"><span>INCLUir · Gestão da Educação Especial</span><span>Emitido em {new Date().toLocaleDateString('pt-BR')}</span></footer>
+        </article>
         <form className="anamnesis-form" onSubmit={handleSubmit}>
           <section className="anamnesis-meta">
             <label className="student-field">Data da entrevista<input type="date" value={form.interview_date} onChange={(event) => updateField('interview_date', event.target.value)} /></label>

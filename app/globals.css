@@ -253,3 +253,8 @@
 .carometro-card:hover{border-color:#9fb4c3;background:#f6f9fb}
 .carometro-empty{font-size:11px;color:#8795a3;padding:18px;text-align:center}
 @media(max-width:700px){.carometro-panel{padding:15px}.carometro-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.carometro-card{padding:12px 8px}}
+
+@media print{
+  .print-school-logo{display:block!important;max-width:90px!important;max-height:58px!important;object-fit:contain!important}
+  .print-document-header span{display:block!important;font-size:8.5pt!important;margin-top:2px!important;color:#435568!important}
+}

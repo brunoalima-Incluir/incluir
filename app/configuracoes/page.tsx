@@ -16,7 +16,11 @@ export default function SettingsPage(){
   const [schoolId,setSchoolId]=useState('');
   const [schoolName,setSchoolName]=useState('');
   const [schoolCode,setSchoolCode]=useState('');
-  const [schoolAddress,setSchoolAddress]=useState('');\n  const [schoolPhone,setSchoolPhone]=useState('');\n  const [schoolEmail,setSchoolEmail]=useState('');\n  const [logoUrl,setLogoUrl]=useState('');\n  const [logoBusy,setLogoBusy]=useState(false);
+  const [schoolAddress,setSchoolAddress]=useState('');
+  const [schoolPhone,setSchoolPhone]=useState('');
+  const [schoolEmail,setSchoolEmail]=useState('');
+  const [logoUrl,setLogoUrl]=useState('');
+  const [logoBusy,setLogoBusy]=useState(false);
   const [className,setClassName]=useState('');
   const [grade,setGrade]=useState('');
   const [shift,setShift]=useState('Manhã');
@@ -50,7 +54,21 @@ export default function SettingsPage(){
     return ()=>{active=false;};
   },[schoolId,schools,supabase]);
 
-  async function uploadLogo(event:ChangeEvent<HTMLInputElement>){\n    const file=event.target.files?.[0];event.target.value='';if(!file)return;\n    if(!schoolId){setError('Cadastre ou selecione uma escola antes de enviar o logotipo.');return;}\n    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){setError('Envie PNG, JPG ou WEBP de até 5 MB.');return;}\n    setLogoBusy(true);setError('');const {data:auth}=await supabase.auth.getUser();\n    if(!auth.user){setError('Sua sessão expirou.');setLogoBusy(false);return;}\n    const path=auth.user.id+'/school/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');\n    const {error:uploadError}=await supabase.storage.from('student-files').upload(path,file,{contentType:file.type,upsert:false});\n    if(uploadError){setError('Não foi possível enviar o logotipo.');setLogoBusy(false);return;}\n    const {error:updateError}=await supabase.from('schools').update({logo_path:path}).eq('id',schoolId);\n    if(updateError){await supabase.storage.from('student-files').remove([path]);setError('O arquivo foi enviado, mas não foi possível vinculá-lo à escola.');setLogoBusy(false);return;}\n    const {data:signed}=await supabase.storage.from('student-files').createSignedUrl(path,3600);setLogoUrl(signed?.signedUrl??'');setMessage('Logotipo atualizado.');setLogoBusy(false);await load();\n  }\n\n  async function addSchool(event:FormEvent<HTMLFormElement>){
+  async function uploadLogo(event:ChangeEvent<HTMLInputElement>){
+    const file=event.target.files?.[0];event.target.value='';if(!file)return;
+    if(!schoolId){setError('Cadastre ou selecione uma escola antes de enviar o logotipo.');return;}
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){setError('Envie PNG, JPG ou WEBP de até 5 MB.');return;}
+    setLogoBusy(true);setError('');const {data:auth}=await supabase.auth.getUser();
+    if(!auth.user){setError('Sua sessão expirou.');setLogoBusy(false);return;}
+    const path=auth.user.id+'/school/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const {error:uploadError}=await supabase.storage.from('student-files').upload(path,file,{contentType:file.type,upsert:false});
+    if(uploadError){setError('Não foi possível enviar o logotipo.');setLogoBusy(false);return;}
+    const {error:updateError}=await supabase.from('schools').update({logo_path:path}).eq('id',schoolId);
+    if(updateError){await supabase.storage.from('student-files').remove([path]);setError('O arquivo foi enviado, mas não foi possível vinculá-lo à escola.');setLogoBusy(false);return;}
+    const {data:signed}=await supabase.storage.from('student-files').createSignedUrl(path,3600);setLogoUrl(signed?.signedUrl??'');setMessage('Logotipo atualizado.');setLogoBusy(false);await load();
+  }
+
+  async function addSchool(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setSaving(true);setError('');setMessage('');
     const {error:saveError}=await supabase.from('schools').insert({name:schoolName.trim(),code:schoolCode.trim()||null,address:schoolAddress.trim()||null,phone:schoolPhone.trim()||null,email:schoolEmail.trim()||null});
     if(saveError)setError('Não foi possível cadastrar a escola.');else{setSchoolName('');setSchoolCode('');setSchoolAddress('');setSchoolPhone('');setSchoolEmail('');setMessage('Escola cadastrada.');await load();}

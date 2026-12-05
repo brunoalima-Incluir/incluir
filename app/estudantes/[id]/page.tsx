@@ -1,0 +1,153 @@
+'use client';
+
+import { ChangeEvent, useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
+
+type Student = { id: string; full_name: string; registration_code: string | null; grade: string | null; eligibility_status: string; support_level: string | null };
+type DocumentRecord = { id: string; file_path: string; file_name: string; mime_type: string; file_size: number; category: string; created_at: string };
+const categories = [
+  { value: 'foto', label: 'Foto do estudante' },
+  { value: 'laudo', label: 'Laudo / documento de elegibilidade' },
+  { value: 'relatorio', label: 'Relatório' },
+  { value: 'boletim', label: 'Boletim' },
+  { value: 'outro', label: 'Outro documento' },
+];
+const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+const formatSize = (bytes: number) => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
+export default function StudentDetailsPage() {
+  const params = useParams<{ id: string }>();
+  const studentId = params.id;
+  const [student, setStudent] = useState<Student | null>(null);
+  const [documents, setDocuments] = useState<DocumentRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [category, setCategory] = useState('outro');
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    const supabase = createClient();
+    const [studentResult, documentsResult] = await Promise.all([
+      supabase.from('students').select('id, full_name, registration_code, grade, eligibility_status, support_level').eq('id', studentId).single(),
+      supabase.from('student_documents').select('id, file_path, file_name, mime_type, file_size, category, created_at').eq('student_id', studentId).order('created_at', { ascending: false }),
+    ]);
+    if (studentResult.error || !studentResult.data) {
+      setError('Não foi possível localizar este cadastro ou você não tem permissão para acessá-lo.');
+      setStudent(null);
+    } else {
+      setStudent(studentResult.data as Student);
+    }
+    if (documentsResult.error) {
+      setError('Não foi possível carregar a lista de documentos.');
+      setDocuments([]);
+    } else {
+      setDocuments((documentsResult.data ?? []) as DocumentRecord[]);
+    }
+    setLoading(false);
+  }, [studentId]);
+
+  useEffect(() => { void loadData(); }, [loadData]);
+
+  async function handleUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setError('');
+    setMessage('');
+    if (!allowedTypes.includes(file.type)) {
+      setError('Formato não permitido. Envie PDF, JPG, PNG, WEBP, DOCX ou XLSX.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError('O arquivo ultrapassa o limite de 10 MB.');
+      return;
+    }
+
+    setUploading(true);
+    const supabase = createClient();
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) {
+      setError('Sua sessão não foi identificada. Entre novamente na plataforma.');
+      setUploading(false);
+      return;
+    }
+    const cleanName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(-90);
+    const path = `${authData.user.id}/${studentId}/${crypto.randomUUID()}-${cleanName}`;
+    const { error: uploadError } = await supabase.storage.from('student-files').upload(path, file, { contentType: file.type, upsert: false });
+    if (uploadError) {
+      setError('Não foi possível enviar o arquivo. Confira sua conexão e tente novamente.');
+      setUploading(false);
+      return;
+    }
+    const { error: recordError } = await supabase.from('student_documents').insert({
+      student_id: studentId,
+      file_path: path,
+      file_name: file.name,
+      mime_type: file.type,
+      file_size: file.size,
+      category,
+    });
+    if (recordError) {
+      await supabase.storage.from('student-files').remove([path]);
+      setError('O arquivo foi enviado, mas não foi possível registrar seus dados. O arquivo temporário foi removido.');
+      setUploading(false);
+      return;
+    }
+    setMessage('Documento enviado e registrado com segurança.');
+    setUploading(false);
+    await loadData();
+  }
+
+  async function openDocument(path: string) {
+    const supabase = createClient();
+    const { data, error: signedError } = await supabase.storage.from('student-files').createSignedUrl(path, 60);
+    if (signedError || !data?.signedUrl) {
+      setError('Não foi possível abrir este documento.');
+      return;
+    }
+    window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  async function deleteDocument(document: DocumentRecord) {
+    if (!window.confirm(`Excluir o arquivo "${document.file_name}"?`)) return;
+    setError('');
+    setMessage('');
+    const supabase = createClient();
+    const { error: removeError } = await supabase.storage.from('student-files').remove([document.file_path]);
+    if (removeError) {
+      setError('Não foi possível excluir o arquivo.');
+      return;
+    }
+    const { error: rowError } = await supabase.from('student_documents').delete().eq('id', document.id);
+    if (rowError) {
+      setError('O arquivo foi removido do armazenamento, mas o registro não pôde ser excluído. Solicite uma revisão.');
+      return;
+    }
+    setMessage('Documento excluído.');
+    await loadData();
+  }
+
+  return (
+    <main className="students-page">
+      <header className="students-topbar"><Link href="/estudantes" className="students-back">← Voltar para estudantes</Link><span className="students-brand"><span className="students-brand-symbol" /> INCLUir</span></header>
+      {loading ? <section className="students-list-panel"><div className="students-empty">Carregando cadastro…</div></section> : student ? <>
+        <section className="students-heading"><div><span className="students-eyebrow">CADASTRO INDIVIDUAL</span><h1>{student.full_name}</h1><p>{student.grade || 'Ano/série não informado'} · RA: {student.registration_code || 'Não informado'}</p></div><span className="student-status student-status-elegivel">{student.eligibility_status === 'elegivel' ? 'Elegível' : student.eligibility_status === 'em_investigacao' ? 'Em investigação' : 'Não informado'}</span></section>
+        <section className="students-list-panel">
+          <div className="students-list-heading"><div><h2>Documentos e arquivos</h2><p>Fotos, laudos, relatórios e outros documentos do estudante.</p></div><span className="student-form-note">Armazenamento privado · até 10 MB por arquivo</span></div>
+          <div className="student-upload-row"><label className="student-field">Categoria do arquivo<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label><label className="students-primary-button student-upload-button">{uploading ? 'Enviando…' : '+ Anexar arquivo'}<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx" disabled={uploading} onChange={handleUpload} /></label></div>
+          <p className="student-upload-hint">Formatos aceitos: PDF, JPG, PNG, WEBP, DOCX e XLSX. Os arquivos ficam privados e só podem ser acessados pela conta proprietária.</p>
+          {error && <p className="students-alert students-alert-error" role="alert">{error}</p>}
+          {message && <p className="students-alert students-alert-success" role="status">{message}</p>}
+          {documents.length === 0 ? <div className="students-empty"><strong>Nenhum documento anexado</strong><p>Os arquivos adicionados aparecerão nesta lista.</p></div> : <div className="student-documents-list">{documents.map((document) => <div className="student-document-row" key={document.id}><div className="student-document-icon">{document.category === 'foto' ? '▧' : '▤'}</div><div className="student-document-info"><strong>{document.file_name}</strong><span>{categories.find((item) => item.value === document.category)?.label || 'Documento'} · {formatSize(Number(document.file_size))}</span></div><button className="student-document-action" type="button" onClick={() => void openDocument(document.file_path)}>Abrir</button><button className="student-document-delete" type="button" onClick={() => void deleteDocument(document)}>Excluir</button></div>)}</div>}
+        </section>
+      </> : <section className="students-list-panel"><div className="students-empty"><strong>Cadastro não encontrado</strong><p>Volte à lista e selecione um estudante cadastrado.</p><Link href="/estudantes" className="students-back">Ir para estudantes</Link></div></section>}
+      <p className="students-safety-note"><strong>Privacidade:</strong> documentos de estudantes podem conter dados pessoais sensíveis. Utilize somente arquivos fictícios durante os testes e não compartilhe links de acesso.</p>
+      <footer className="students-footer">INCLUir · Gestão da Educação Especial <span>Desenvolvimento em etapas · 2026</span></footer>
+    </main>
+  );
+}

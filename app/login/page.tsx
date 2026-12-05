@@ -89,7 +89,7 @@ export default function LoginPage() {
           <Link className="login-brand" href="/" aria-label="INCLUir - página inicial">
             <span className="brand-symbol" aria-hidden="true" />
             <span><strong>INCLUir</strong><small>GESTÃO DA EDUCAÇÃO ESPECIAL</small></span>
-          </a>
+          </Link>
           <div className="story-copy">
             <span className="story-kicker"><i /> EDUCAÇÃO ESPECIAL EM REDE</span>
             <h1>Todo estudante tem um jeito único de <em>aprender.</em></h1>

@@ -92,8 +92,7 @@ export default function AnamnesisPage() {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  async function handleSave(event: FormEvent<HTMLFormElement>, nextStatus: 'em_preenchimento' | 'concluida') {
-    event.preventDefault();
+  async function saveRecord(nextStatus: 'em_preenchimento' | 'concluida') {
     setSaving(true);
     setError('');
     setMessage('');
@@ -122,6 +121,11 @@ export default function AnamnesisPage() {
     setSaving(false);
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void saveRecord('em_preenchimento');
+  }
+
   return (
     <main className="students-page">
       <header className="students-topbar">
@@ -134,7 +138,7 @@ export default function AnamnesisPage() {
           <span className={`student-status ${status === 'concluida' ? 'student-status-elegivel' : 'student-status-em_investigacao'}`}>{status === 'concluida' ? 'Concluída' : 'Em preenchimento'}</span>
         </section>
         <div className="anamnesis-intro"><strong>Registro de informações compartilhadas pela família</strong><p>A anamnese reúne relatos e informações para compreender o contexto do estudante e planejar apoios. Não é instrumento de diagnóstico. Preencha apenas o que foi informado; deixe em branco o que não foi perguntado ou não se aplica.</p></div>
-        <form className="anamnesis-form" onSubmit={(event) => void handleSave(event, 'em_preenchimento')}>
+        <form className="anamnesis-form" onSubmit={handleSubmit}>
           <section className="anamnesis-meta">
             <label className="student-field">Data da entrevista<input type="date" value={form.interview_date} onChange={(event) => updateField('interview_date', event.target.value)} /></label>
           </section>
@@ -142,7 +146,7 @@ export default function AnamnesisPage() {
             <div className="anamnesis-section-heading"><h2>{section.title}</h2><p>{section.description}</p></div>
             <div className="anamnesis-fields">{section.fields.map((field) => <label className="student-field" key={field.key}>{field.label}<textarea rows={4} value={form[field.key]} onChange={(event) => updateField(field.key, event.target.value)} placeholder={field.placeholder} /></label>)}</div>
           </section>)}
-          <div className="anamnesis-actions"><button className="students-secondary-button" type="submit" disabled={saving}>{saving ? 'Salvando…' : 'Salvar rascunho'}</button><button className="students-primary-button" type="button" disabled={saving} onClick={(event) => { const formElement = event.currentTarget.form; if (formElement) void handleSave({ preventDefault: () => undefined } as FormEvent<HTMLFormElement>, 'concluida'); }}>{saving ? 'Salvando…' : 'Marcar como concluída'}</button></div>
+          <div className="anamnesis-actions"><button className="students-secondary-button" type="submit" disabled={saving}>{saving ? 'Salvando…' : 'Salvar rascunho'}</button><button className="students-primary-button" type="button" disabled={saving} onClick={() => void saveRecord('concluida')}>{saving ? 'Salvando…' : 'Marcar como concluída'}</button></div>
         </form>
       </> : <section className="students-list-panel"><div className="students-empty"><strong>Estudante não encontrado</strong><Link href="/estudantes" className="students-back">Voltar à lista</Link></div></section>}
       {error && <p className="students-alert students-alert-error" role="alert">{error}</p>}

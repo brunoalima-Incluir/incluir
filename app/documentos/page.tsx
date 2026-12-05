@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
@@ -15,7 +15,7 @@ export default function DocumentsPage(){
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState('');
   const [search,setSearch]=useState('');
-  const supabase=createClient();
+  const supabase=useMemo(()=>createClient(),[]);
 
   const load=useCallback(async()=>{
     setLoading(true);setError('');

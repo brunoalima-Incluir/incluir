@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <main className="shell">
       <aside className="sidebar">
-        <div className="brand"><span className="brand-mark">I</span><div><strong>INCLUir</strong><small>Gestão da Educação Especial</small></div></div>
+        <div className="brand"><span className="brand-mark" aria-hidden="true" /><div><strong>INCLUir</strong><small>Gestão da Educação Especial</small></div></div>
         <div className="nav-label">AMBIENTE DE TRABALHO</div>
         <a className="nav-item active" href="#inicio">⌂ <span>Visão geral</span></a>
         <a className="nav-item" href="#modulos">▦ <span>Módulos</span></a>

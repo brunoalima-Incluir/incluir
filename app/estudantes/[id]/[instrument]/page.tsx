@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/client';
 type SchoolBrand = { name: string; address: string | null; phone: string | null; email: string | null; logoUrl: string | null };
 type Field = { key: string; label: string; placeholder: string; type?: 'date' | 'text'; required?: boolean };
 type Section = { title: string; description: string; fields: Field[] };
-type Instrument = { title: string; subtitle: string; table: 'case_studies' | 'paee_records' | 'pei_records'; statusKey: string; statuses: { value: string; label: string }[]; sections: Section[]; note: string };
+type Instrument = { title: string; subtitle: string; table: 'case_studies' | 'paee_records' | 'pei_records' | 'circumstantial_reports' | 'referral_records'; statusKey: string; statuses: { value: string; label: string }[]; sections: Section[]; note: string };
 
 const instruments: Record<string, Instrument> = {
   'estudo-de-caso': {

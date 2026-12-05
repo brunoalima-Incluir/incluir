@@ -129,3 +129,24 @@
 .student-document-action,.student-document-delete{border:1px solid #dce4eb;border-radius:7px;background:#fff;padding:7px 10px;font:700 10px 'DM Sans',sans-serif;color:#405970;cursor:pointer}
 .student-document-action:hover{background:#eef5f5}.student-document-delete{color:#9b5656}.student-document-delete:hover{background:#fff1ef}
 @media(max-width:600px){.student-upload-row{align-items:stretch;flex-direction:column}.student-upload-row>.student-field{max-width:none}.student-upload-button{width:100%}.student-document-row{gap:7px}.student-document-action,.student-document-delete{padding:7px}}
+
+
+/* Módulo de Anamnese */
+.anamnesis-intro,.student-next-module{max-width:1200px;margin:0 auto 18px;padding:16px 19px;border:1px solid #e5eaf0;border-radius:10px;background:#fff}
+.anamnesis-intro strong,.student-next-module h2{font:700 13px Manrope,sans-serif;color:#173550}
+.anamnesis-intro p,.student-next-module p{font-size:11px;line-height:1.7;color:#718096;margin:6px 0 0}
+.anamnesis-form{max-width:1200px;margin:0 auto}
+.anamnesis-meta,.anamnesis-section{background:#fff;border:1px solid #e4eaf0;border-radius:12px;padding:20px;margin-bottom:15px}
+.anamnesis-meta .student-field{max-width:260px}
+.anamnesis-section-heading{margin-bottom:18px}
+.anamnesis-section-heading h2{font:800 16px Manrope,sans-serif;color:#173550;margin:0}
+.anamnesis-section-heading p{font-size:10px;color:#8794a1;margin:6px 0 0;line-height:1.6}
+.anamnesis-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.anamnesis-fields textarea{width:100%;min-height:112px;resize:vertical;border:1px solid #dce4eb;border-radius:8px;background:#fff;padding:11px;color:#20364c;font:12px/1.6 'DM Sans',sans-serif;outline:none}
+.anamnesis-fields textarea:focus{border-color:#8ba5bd;box-shadow:0 0 0 3px #e9f0f5}
+.anamnesis-fields textarea::placeholder{color:#a0aab4}
+.anamnesis-actions{display:flex;justify-content:flex-end;gap:10px;margin:18px 0 0}
+.student-next-module{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:18px}
+.student-next-module h2{font-size:17px;margin:6px 0 0}
+.student-next-module .students-primary-button{text-decoration:none;white-space:nowrap}
+@media(max-width:700px){.anamnesis-fields{grid-template-columns:1fr}.anamnesis-section,.anamnesis-meta{padding:16px}.anamnesis-actions{flex-direction:column-reverse}.anamnesis-actions button{width:100%}.student-next-module{align-items:flex-start;flex-direction:column}}

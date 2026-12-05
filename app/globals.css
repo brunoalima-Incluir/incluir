@@ -185,3 +185,32 @@
 .dashboard-note p{font-size:10px;line-height:1.6;color:#788895;margin:5px 0 0}
 @media(max-width:1050px){.dashboard-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.dashboard-stats-grid{gap:8px}.dashboard-stat{padding:13px;min-height:132px}.dashboard-stat>strong{font-size:24px}.dashboard-section-heading{align-items:flex-start}.dashboard-welcome-actions{gap:12px;flex-wrap:wrap}.dashboard-document-panel{padding:16px}.dashboard-document-icon{width:40px;height:40px;flex-basis:40px}.dashboard-section{margin-top:27px}}
+
+
+/* Documento A4 para impressão / salvar como PDF */
+.print-document{display:none}
+.anamnesis-heading-actions{display:flex;align-items:center;gap:10px}
+.print-action{white-space:nowrap}
+@media(max-width:700px){.anamnesis-heading-actions{align-items:flex-start;flex-direction:column}.print-action{width:100%}}
+@page{size:A4;margin:18mm 16mm 18mm}
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body *{visibility:hidden!important}
+  .print-document,.print-document *{visibility:visible!important}
+  .print-document{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;color:#172b3d!important;background:#fff!important;font-family:Arial,sans-serif!important;font-size:10.5pt!important;line-height:1.5!important}
+  .print-document-header{display:flex!important;align-items:center!important;gap:15px!important;padding:0 0 14px!important;border-bottom:2px solid #173550!important;margin-bottom:20px!important}
+  .print-document-brand{width:58px!important;height:58px!important;display:flex!important;align-items:center!important;justify-content:center!important;border:2px solid #c49b45!important;color:#173550!important;font-size:16pt!important;font-weight:800!important;letter-spacing:-1px!important}
+  .print-document-header strong,.print-document-header span{display:block!important}
+  .print-document-header strong{font-size:9pt!important;letter-spacing:.7px!important;color:#173550!important}
+  .print-document-header span{font-size:10pt!important;margin-top:4px!important;color:#435568!important}
+  .print-student-identification{padding:12px 14px!important;background:#f3f6f8!important;border:1px solid #dce4eb!important;margin-bottom:18px!important;break-inside:avoid!important}
+  .print-student-identification h2,.print-anamnesis-section h2{font-size:11pt!important;color:#173550!important;margin:0 0 8px!important}
+  .print-student-identification p{margin:3px 0!important;font-size:9.5pt!important}
+  .print-anamnesis-section{margin:0 0 15px!important;break-inside:auto!important}
+  .print-anamnesis-section h2{padding-bottom:5px!important;border-bottom:1px solid #dce4eb!important}
+  .print-anamnesis-field{margin:9px 0 12px!important;break-inside:avoid!important}
+  .print-anamnesis-field h3{font-size:9.5pt!important;color:#344b5e!important;margin:0 0 3px!important}
+  .print-anamnesis-field p{white-space:pre-wrap!important;overflow-wrap:anywhere!important;margin:0!important;font-size:9.5pt!important}
+  .print-document-note{border-top:1px solid #dce4eb!important;padding-top:10px!important;font-size:8.5pt!important;color:#596b7b!important}
+  .print-document-footer{display:flex!important;justify-content:space-between!important;gap:12px!important;border-top:1px solid #dce4eb!important;padding-top:8px!important;margin-top:18px!important;font-size:8pt!important;color:#68798a!important}
+}

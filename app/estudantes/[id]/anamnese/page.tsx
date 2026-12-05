@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
 type Student = { id: string; full_name: string; grade: string | null; registration_code: string | null };
+type SchoolBrand = { name: string; address: string | null; phone: string | null; email: string | null; logoUrl: string | null };
 type FormData = {
   interview_date: string;
   participants: string;
@@ -51,6 +52,7 @@ export default function AnamnesisPage() {
   const params = useParams<{ id: string }>();
   const studentId = params.id;
   const [student, setStudent] = useState<Student | null>(null);
+  const [schoolBrand, setSchoolBrand] = useState<SchoolBrand | null>(null);
   const [form, setForm] = useState<FormData>(emptyForm);
   const [status, setStatus] = useState<'em_preenchimento' | 'concluida'>('em_preenchimento');
   const [loading, setLoading] = useState(true);
@@ -71,6 +73,15 @@ export default function AnamnesisPage() {
       return;
     }
     setStudent(studentData as Student);
+    const { data: school } = await supabase.from('schools').select('name,address,phone,email,logo_path').limit(1).maybeSingle();
+    if (school) {
+      let logoUrl: string | null = null;
+      if (school.logo_path) {
+        const { data: signedLogo } = await supabase.storage.from('student-files').createSignedUrl(school.logo_path, 3600);
+        logoUrl = signedLogo?.signedUrl ?? null;
+      }
+      setSchoolBrand({ name: school.name, address: school.address, phone: school.phone, email: school.email, logoUrl });
+    } else setSchoolBrand(null);
     const { data: record, error: recordError } = await supabase
       .from('anamnesis_records').select('*').eq('student_id', studentId).maybeSingle();
     if (recordError) {
@@ -141,7 +152,8 @@ export default function AnamnesisPage() {
           <div><span className="students-eyebrow">ACOMPANHAMENTO INDIVIDUAL</span><h1>Anamnese</h1><p>{student.full_name} · {student.grade || 'Ano/série não informado'} · RA: {student.registration_code || 'Não informado'}</p></div>
           <div className="anamnesis-heading-actions"><span className={`student-status ${status === 'concluida' ? 'student-status-elegivel' : 'student-status-em_investigacao'}`}>{status === 'concluida' ? 'Concluída' : 'Em preenchimento'}</span><button className="students-secondary-button print-action" type="button" onClick={handlePrint}>Gerar PDF / Imprimir</button></div>
         </section>
-        <div className="anamnesis-intro"><strong>Registro de informações compartilhadas pela família</strong><p>A anamnese reúne relatos e informações para compreender o contexto do estudante e planejar apoios. Não é instrumento de diagnóstico. Preencha apenas o que foi informado; deixe em branco o que não foi perguntado ou não se aplica.</p></div>\n        <article className="print-document" aria-label="Documento para impressão">
+        <div className="anamnesis-intro"><strong>Registro de informações compartilhadas pela família</strong><p>A anamnese reúne relatos e informações para compreender o contexto do estudante e planejar apoios. Não é instrumento de diagnóstico. Preencha apenas o que foi informado; deixe em branco o que não foi perguntado ou não se aplica.</p></div>
+        <article className="print-document" aria-label="Documento para impressão">
           <header className="print-document-header">
             <div className="print-document-brand">INCLUir</div>
             <div><strong>REGISTRO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</strong><span>Anamnese – informações compartilhadas pela família</span></div>

@@ -42,6 +42,13 @@ export default function SettingsPage(){
     setLoading(false);
   },[supabase]);
   useEffect(()=>{void load();},[load]);
+  useEffect(()=>{
+    const selected=schools.find(item=>item.id===schoolId);
+    if(!selected?.logo_path){setLogoUrl('');return;}
+    let active=true;
+    supabase.storage.from('student-files').createSignedUrl(selected.logo_path,3600).then(({data})=>{if(active)setLogoUrl(data?.signedUrl??'');});
+    return ()=>{active=false;};
+  },[schoolId,schools,supabase]);
 
   async function uploadLogo(event:ChangeEvent<HTMLInputElement>){\n    const file=event.target.files?.[0];event.target.value='';if(!file)return;\n    if(!schoolId){setError('Cadastre ou selecione uma escola antes de enviar o logotipo.');return;}\n    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){setError('Envie PNG, JPG ou WEBP de até 5 MB.');return;}\n    setLogoBusy(true);setError('');const {data:auth}=await supabase.auth.getUser();\n    if(!auth.user){setError('Sua sessão expirou.');setLogoBusy(false);return;}\n    const path=auth.user.id+'/school/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');\n    const {error:uploadError}=await supabase.storage.from('student-files').upload(path,file,{contentType:file.type,upsert:false});\n    if(uploadError){setError('Não foi possível enviar o logotipo.');setLogoBusy(false);return;}\n    const {error:updateError}=await supabase.from('schools').update({logo_path:path}).eq('id',schoolId);\n    if(updateError){await supabase.storage.from('student-files').remove([path]);setError('O arquivo foi enviado, mas não foi possível vinculá-lo à escola.');setLogoBusy(false);return;}\n    const {data:signed}=await supabase.storage.from('student-files').createSignedUrl(path,3600);setLogoUrl(signed?.signedUrl??'');setMessage('Logotipo atualizado.');setLogoBusy(false);await load();\n  }\n\n  async function addSchool(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setSaving(true);setError('');setMessage('');

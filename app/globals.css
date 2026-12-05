@@ -241,3 +241,15 @@
 .school-logo-upload p{font-size:10px;color:#8a98a6;margin:5px 0}
 .school-logo-preview{display:block;max-width:160px;max-height:72px;object-fit:contain;margin-top:9px;border:1px solid #e4eaf0;border-radius:7px;padding:5px;background:#fff}
 @media(max-width:600px){.school-logo-upload{align-items:flex-start;flex-direction:column}}
+
+.carometro-panel{max-width:1200px;margin:0 auto 20px;background:#fff;border:1px solid #e4eaf0;border-radius:13px;padding:22px}
+.carometro-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.carometro-card{display:flex;align-items:center;flex-direction:column;gap:7px;text-align:center;padding:15px 10px;border:1px solid #e7edf1;border-radius:10px;background:#fbfcfd;text-decoration:none;min-width:0}
+.carometro-card img,.carometro-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#edf2f5}
+.carometro-avatar{display:grid;place-items:center;color:#31556c;font:800 20px Manrope,sans-serif;border:1px solid #dce5eb}
+.carometro-card strong{font:800 11px Manrope,sans-serif;color:#263e55;overflow-wrap:anywhere}
+.carometro-card small{font-size:9px;color:#8492a0;line-height:1.35}
+.carometro-card .student-status{margin-top:3px}
+.carometro-card:hover{border-color:#9fb4c3;background:#f6f9fb}
+.carometro-empty{font-size:11px;color:#8795a3;padding:18px;text-align:center}
+@media(max-width:700px){.carometro-panel{padding:15px}.carometro-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.carometro-card{padding:12px 8px}}

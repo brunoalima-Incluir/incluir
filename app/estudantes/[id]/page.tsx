@@ -155,6 +155,8 @@ export default function StudentDetailsPage() {
             <Link href={`/estudantes/${studentId}/estudo-de-caso`}><strong>Estudo de Caso</strong><span>Potencialidades, barreiras e apoios →</span></Link>
             <Link href={`/estudantes/${studentId}/paee`}><strong>PAEE</strong><span>Objetivos e atendimento especializado →</span></Link>
             <Link href={`/estudantes/${studentId}/pei`}><strong>PEI</strong><span>Planejamento curricular colaborativo →</span></Link>
+            <Link href={`/estudantes/${studentId}/relatorio-circunstanciado`}><strong>Relatório Circunstanciado</strong><span>Acompanhamento pedagógico e evidências →</span></Link>
+            <Link href={`/estudantes/${studentId}/encaminhamento`}><strong>Encaminhamento</strong><span>Articulações e providências solicitadas →</span></Link>
           </div>
         </section>
       </> : <section className="students-list-panel"><div className="students-empty"><strong>Cadastro não encontrado</strong><p>Volte à lista e selecione um estudante cadastrado.</p><Link href="/estudantes" className="students-back">Ir para estudantes</Link></div></section>}

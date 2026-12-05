@@ -25,6 +25,7 @@ const statusLabels: Record<Student['eligibility_status'], string> = {
 export default function StudentsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [classes, setClasses] = useState<ClassOption[]>([]);
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -53,7 +54,16 @@ export default function StudentsPage() {
       setError('Não foi possível carregar os estudantes. Verifique sua conexão e tente novamente.');
       setStudents([]);
     } else {
-      setStudents((data ?? []) as Student[]);
+      const studentRows = (data ?? []) as Student[];
+      setStudents(studentRows);
+      const { data: photoRecords } = await supabase.from('student_documents').select('student_id,file_path,created_at').eq('category','foto').order('created_at',{ascending:false});
+      const nextPhotos: Record<string,string> = {};
+      for (const photo of photoRecords ?? []) {
+        if (nextPhotos[photo.student_id]) continue;
+        const { data: signed } = await supabase.storage.from('student-files').createSignedUrl(photo.file_path, 3600);
+        if (signed?.signedUrl) nextPhotos[photo.student_id] = signed.signedUrl;
+      }
+      setPhotoUrls(nextPhotos);
     }
     setLoading(false);
   }, []);
@@ -134,6 +144,10 @@ export default function StudentsPage() {
         <div><span className="students-summary-label">Cadastros ativos</span><strong>{students.length}</strong></div>
         <div><span className="students-summary-label">Elegíveis</span><strong>{students.filter((student) => student.eligibility_status === 'elegivel').length}</strong></div>
         <div><span className="students-summary-label">Em investigação</span><strong>{students.filter((student) => student.eligibility_status === 'em_investigacao').length}</strong></div>
+      </section>
+      <section className="carometro-panel">
+        <div className="students-list-heading"><div><span className="students-eyebrow">VISÃO RÁPIDA</span><h2>Carômetro dos estudantes</h2><p>Foto, identificação e situação de acompanhamento.</p></div></div>
+        {students.length===0?<p className="carometro-empty">Os estudantes cadastrados aparecerão aqui.</p>:<div className="carometro-grid">{filteredStudents.map(student=><Link className="carometro-card" href={`/estudantes/${student.id}`} key={student.id}>{photoUrls[student.id]?<img src={photoUrls[student.id]} alt={`Foto de ${student.full_name}`}/>:<span className="carometro-avatar">{student.full_name.split(' ').filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase()}</span>}<strong>{student.full_name}</strong><small>RA: {student.registration_code||'Não informado'}</small><small>{student.grade||'Ano/série não informado'}{classes.find(item=>item.id===student.class_id)?.name?' · '+classes.find(item=>item.id===student.class_id)?.name:''}</small><span className={`student-status student-status-${student.eligibility_status}`}>{statusLabels[student.eligibility_status]}</span></Link>)}</div>}
       </section>
 
       {showForm && (

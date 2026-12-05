@@ -21,7 +21,7 @@ const statusLabels: Record<Student['eligibility_status'], string> = {
 };
 
 export default function StudentsPage() {
-  const [students, setStudents] = useState<Student[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);\n  const [classes, setClasses] = useState<ClassOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -29,7 +29,7 @@ export default function StudentsPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [fullName, setFullName] = useState('');
-  const [registrationCode, setRegistrationCode] = useState('');
+  const [registrationCode, setRegistrationCode] = useState('');\n  const [classId, setClassId] = useState('');
   const [grade, setGrade] = useState('');
   const [eligibilityStatus, setEligibilityStatus] = useState<Student['eligibility_status']>('em_investigacao');
   const [supportLevel, setSupportLevel] = useState('');
@@ -38,11 +38,12 @@ export default function StudentsPage() {
     setLoading(true);
     setError('');
     const supabase = createClient();
-    const { data, error: queryError } = await supabase
-      .from('students')
-      .select('id, full_name, registration_code, grade, eligibility_status, support_level, active')
-      .eq('active', true)
-      .order('full_name', { ascending: true });
+    const [studentResult, classResult] = await Promise.all([
+      supabase.from('students').select('id, class_id, full_name, registration_code, grade, eligibility_status, support_level, active').eq('active', true).order('full_name', { ascending: true }),
+      supabase.from('classes').select('id, name, grade').order('name'),
+    ]);
+    const { data, error: queryError } = studentResult;
+    setClasses((classResult.data ?? []) as ClassOption[]);
 
     if (queryError) {
       setError('Não foi possível carregar os estudantes. Verifique sua conexão e tente novamente.');
@@ -83,6 +84,7 @@ export default function StudentsPage() {
     const { error: insertError } = await supabase.from('students').insert({
       full_name: fullName.trim(),
       registration_code: registrationCode.trim() || null,
+      class_id: classId || null,
       grade: grade.trim() || null,
       eligibility_status: eligibilityStatus,
       support_level: supportLevel.trim() || null,
@@ -96,6 +98,7 @@ export default function StudentsPage() {
 
     setFullName('');
     setRegistrationCode('');
+    setClassId('');
     setGrade('');
     setEligibilityStatus('em_investigacao');
     setSupportLevel('');
@@ -138,6 +141,7 @@ export default function StudentsPage() {
           <div className="student-form-grid">
             <label className="student-field student-field-wide">Nome completo *<input value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Nome completo do estudante" required /></label>
             <label className="student-field">RA / Registro<input value={registrationCode} onChange={(event) => setRegistrationCode(event.target.value)} placeholder="Número de registro" /></label>
+            <label className="student-field">Turma<select value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">Não vinculada</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name}{item.grade ? " · " + item.grade : ""}</option>)}</select></label>
             <label className="student-field">Ano / Série<input value={grade} onChange={(event) => setGrade(event.target.value)} placeholder="Ex.: 2º ano A" /></label>
             <label className="student-field">Situação de elegibilidade<select value={eligibilityStatus} onChange={(event) => setEligibilityStatus(event.target.value as Student['eligibility_status'])}><option value="em_investigacao">Em investigação</option><option value="elegivel">Elegível</option><option value="nao_informado">Não informado</option></select></label>
             <label className="student-field">Nível de apoio<input value={supportLevel} onChange={(event) => setSupportLevel(event.target.value)} placeholder="Ex.: Nível 1, 2 ou 3" /></label>
@@ -159,8 +163,8 @@ export default function StudentsPage() {
         ) : (
           <div className="students-table-wrap">
             <table className="students-table">
-              <thead><tr><th>Estudante</th><th>RA / Registro</th><th>Ano / Série</th><th>Elegibilidade</th><th>Nível de apoio</th></tr></thead>
-              <tbody>{filteredStudents.map((student) => <tr key={student.id}><td><Link className="student-name-link" href={`/estudantes/${student.id}`}><strong>{student.full_name}</strong><span>Ver cadastro →</span></Link></td><td>{student.registration_code || '—'}</td><td>{student.grade || '—'}</td><td><span className={`student-status student-status-${student.eligibility_status}`}>{statusLabels[student.eligibility_status]}</span></td><td>{student.support_level || '—'}</td></tr>)}</tbody>
+              <thead><tr><th>Estudante</th><th>RA / Registro</th><th>Ano / Série</th><th>Turma</th><th>Elegibilidade</th><th>Nível de apoio</th></tr></thead>
+              <tbody>{filteredStudents.map((student) => <tr key={student.id}><td><Link className="student-name-link" href={`/estudantes/${student.id}`}><strong>{student.full_name}</strong><span>Ver cadastro →</span></Link></td><td>{student.registration_code || '—'}</td><td>{student.grade || '—'}</td><td>{classes.find((item) => item.id === student.class_id)?.name || '—'}</td><td><span className={`student-status student-status-${student.eligibility_status}`}>{statusLabels[student.eligibility_status]}</span></td><td>{student.support_level || '—'}</td></tr>)}</tbody>
             </table>
           </div>
         )}

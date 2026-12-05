@@ -73,3 +73,6 @@
 .logout-button span{font-size:14px}
 .logout-error{margin:-15px 0 18px;padding:10px 13px;border-radius:8px;background:#fff0ee;color:#a52b2b;font-size:12px}
 @media(max-width:700px){.profile{gap:8px}.logout-button{padding:8px 10px}.profile>span:nth-child(2){display:none}}
+
+
+/* Módulo de estudantes */

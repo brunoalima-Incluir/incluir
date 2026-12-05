@@ -214,3 +214,24 @@
   .print-document-note{border-top:1px solid #dce4eb!important;padding-top:10px!important;font-size:8.5pt!important;color:#596b7b!important}
   .print-document-footer{display:flex!important;justify-content:space-between!important;gap:12px!important;border-top:1px solid #dce4eb!important;padding-top:8px!important;margin-top:18px!important;font-size:8pt!important;color:#68798a!important}
 }
+
+
+/* Prontuário integrado e instrumentos pedagógicos */
+.student-instruments-panel{max-width:1200px;margin:18px auto;background:#fff;border:1px solid #e4eaf0;border-radius:13px;padding:22px}
+.student-instruments-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.student-instruments-grid a{display:flex;flex-direction:column;gap:8px;padding:17px;border:1px solid #e4eaf0;border-radius:9px;text-decoration:none;background:#fbfcfd;transition:border-color .2s,background .2s}
+.student-instruments-grid a:hover{border-color:#a9bdca;background:#f5f8fa}
+.student-instruments-grid strong{font:800 13px Manrope,sans-serif;color:#173550}
+.student-instruments-grid span{font-size:10px;color:#718096;line-height:1.5}
+.workspace-record-list{display:flex;flex-direction:column}
+.workspace-record{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 2px;border-top:1px solid #edf1f4}
+.workspace-record-main{min-width:0;flex:1}
+.workspace-record-main strong{font-size:12px;color:#29445e}
+.workspace-record-main p{font-size:10px;color:#718096;line-height:1.5;margin:5px 0;white-space:pre-wrap}
+.workspace-record-main small{font-size:9px;color:#9aa5af}
+.workspace-record-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+@media(max-width:760px){.student-instruments-panel{padding:16px}.student-instruments-grid{grid-template-columns:1fr}.workspace-record{align-items:flex-start;flex-direction:column}.workspace-record-actions{width:100%}}
+@media print{
+  .students-page>*:not(.print-document){display:none!important}
+  .print-document{display:block!important}
+}

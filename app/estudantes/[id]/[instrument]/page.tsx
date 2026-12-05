@@ -1,0 +1,174 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
+
+type Field = { key: string; label: string; placeholder: string; type?: 'date' | 'text'; required?: boolean };
+type Section = { title: string; description: string; fields: Field[] };
+type Instrument = { title: string; subtitle: string; table: 'case_studies' | 'paee_records' | 'pei_records'; statusKey: string; statuses: { value: string; label: string }[]; sections: Section[]; note: string };
+
+const instruments: Record<string, Instrument> = {
+  'estudo-de-caso': {
+    title: 'Estudo de Caso', subtitle: 'Compreensão do contexto, das potencialidades, das barreiras e dos apoios necessários.',
+    table: 'case_studies', statusKey: 'status',
+    statuses: [{value:'em_andamento',label:'Em andamento'},{value:'aguardando_informacoes',label:'Aguardando informações'},{value:'concluido',label:'Concluído'}],
+    sections: [
+      {title:'1. Potencialidades e participação',description:'Registre observações pedagógicas contextualizadas, sem pressupor informações não observadas.',fields:[
+        {key:'strengths',label:'Potencialidades, interesses e formas de participação',placeholder:'O que o estudante demonstra, prefere, realiza e utiliza como apoio?'},
+        {key:'learning_and_participation',label:'Aprendizagem e participação nos diferentes contextos',placeholder:'Descreva situações observadas na sala comum, AEE e demais ambientes.'},
+        {key:'communication_and_interaction',label:'Comunicação e interação',placeholder:'Formas de comunicação, interação, expressão de escolhas e participação.'},
+        {key:'family_and_student_voice',label:'Escuta do estudante e da família',placeholder:'Registre o que foi efetivamente compartilhado.'}
+      ]},
+      {title:'2. Identificação de barreiras',description:'Considere as barreiras presentes no ambiente e nas práticas, não como características fixas do estudante.',fields:[
+        {key:'accessibility_barriers',label:'Barreiras de acessibilidade e comunicação',placeholder:'Barreiras comunicacionais, tecnológicas, arquitetônicas ou de acesso à informação.'},
+        {key:'curricular_barriers',label:'Barreiras curriculares e pedagógicas',placeholder:'Situações em que propostas, materiais, tempos ou avaliações dificultam o acesso e a participação.'},
+        {key:'environmental_barriers',label:'Barreiras atitudinais e do ambiente',placeholder:'Aspectos do ambiente, organização, interações e atitudes que interferem na participação.'}
+      ]},
+      {title:'3. Apoios e acompanhamento',description:'Documente o que já foi tentado, o que funcionou e como será acompanhado.',fields:[
+        {key:'supports_and_resources',label:'Apoios, recursos e acessibilizações necessários',placeholder:'Apoios pedagógicos, recursos de acessibilidade e tecnologias assistivas.'},
+        {key:'strategies_already_tried',label:'Estratégias já utilizadas e resultados observados',placeholder:'Descreva estratégias e resultados sem generalizações.'},
+        {key:'monitoring_plan',label:'Encaminhamentos e plano de acompanhamento',placeholder:'Ações, responsáveis envolvidos e aspectos a observar.'},
+        {key:'observations',label:'Síntese do estudo',placeholder:'Síntese pedagógica baseada nos registros.'},
+        {key:'pending_items',label:'Informações pendentes',placeholder:'O que ainda precisa ser observado ou consultado?'}
+      ]}
+    ],
+    note:'O Estudo de Caso organiza informações para identificar barreiras, potencialidades e apoios. Não substitui avaliação clínica e não deve conter informações presumidas.'
+  },
+  paee: {
+    title:'PAEE', subtitle:'Plano de Atendimento Educacional Especializado e acompanhamento dos apoios.',
+    table:'paee_records', statusKey:'status',
+    statuses:[{value:'em_elaboracao',label:'Em elaboração'},{value:'em_revisao',label:'Em revisão'},{value:'compartilhado',label:'Compartilhado'},{value:'em_acompanhamento',label:'Em acompanhamento'},{value:'concluido',label:'Concluído'}],
+    sections:[
+      {title:'1. Síntese pedagógica e habilidades',description:'Utilize as informações do Estudo de Caso e os registros observados.',fields:[
+        {key:'version_label',label:'Identificação / período do PAEE',placeholder:'Ex.: PAEE – 1º semestre de 2027'},
+        {key:'academic_skills',label:'Habilidades acadêmicas',placeholder:'Leitura, escrita, matemática e outras aprendizagens observadas.'},
+        {key:'social_affective_skills',label:'Habilidades sociais e afetivas',placeholder:'Interação, vínculos, participação, expressão e autorregulação observadas.'},
+        {key:'daily_living_organization',label:'Vida diária e organização',placeholder:'Autonomia, organização, mobilidade e participação na rotina escolar.'},
+        {key:'communication_participation',label:'Comunicação e participação',placeholder:'Formas de comunicação e recursos que ampliam a participação.'}
+      ]},
+      {title:'2. Objetivos, apoios e estratégias',description:'Defina objetivos pedagógicos possíveis de acompanhar e estratégias vinculadas às necessidades identificadas.',fields:[
+        {key:'goals',label:'Objetivos do AEE',placeholder:'Objetivos claros, observáveis e relacionados à eliminação de barreiras.'},
+        {key:'learning_objectives',label:'Aprendizagens e habilidades a desenvolver',placeholder:'Habilidades prioritárias e evidências esperadas.'},
+        {key:'supports',label:'Apoios e recursos necessários',placeholder:'Recursos de acessibilidade, tecnologia assistiva, comunicação e materiais.'},
+        {key:'strategies',label:'Estratégias e propostas de atendimento',placeholder:'Atividades, mediações, recursos e articulação com a sala comum.'},
+        {key:'service_frequency',label:'Organização e frequência do atendimento',placeholder:'Frequência, duração, formato individual ou em grupo, conforme definido pela escola.'}
+      ]},
+      {title:'3. Monitoramento',description:'Registre evidências para revisar o plano.',fields:[
+        {key:'monitoring_evidence',label:'Evidências de aprendizagem e acompanhamento',placeholder:'Como será observado o avanço e a efetividade dos apoios?'},
+        {key:'review_date',label:'Data prevista para revisão',placeholder:'',type:'date'}
+      ]}
+    ],
+    note:'O PAEE organiza o atendimento educacional especializado. Ele complementa ou suplementa a escolarização e não substitui o currículo e o trabalho da sala comum.'
+  },
+  pei: {
+    title:'PEI', subtitle:'Planejamento individualizado construído pelo professor da classe comum ou componente curricular, com apoio do professor especializado.',
+    table:'pei_records', statusKey:'status',
+    statuses:[{value:'pendente',label:'Pendente'},{value:'em_elaboracao',label:'Em elaboração'},{value:'concluido',label:'Concluído'},{value:'revisado',label:'Revisado'}],
+    sections:[
+      {title:'1. Identificação e corresponsabilidade',description:'O registro apoia a construção compartilhada do PEI e não transfere a responsabilidade docente.',fields:[
+        {key:'responsible_teacher',label:'Professor responsável pelo componente / classe comum',placeholder:'Nome do professor responsável pelo PEI.'},
+        {key:'subject',label:'Componente curricular',placeholder:'Ex.: Língua Portuguesa, Matemática ou todos os componentes.'},
+        {key:'term',label:'Bimestre / período',placeholder:'Ex.: 1º bimestre'},
+        {key:'school_year',label:'Ano letivo',placeholder:'Ex.: 2027'},
+        {key:'student_strengths',label:'Potencialidades, interesses e conhecimentos do estudante',placeholder:'Conhecimentos prévios, interesses e habilidades observadas.'}
+      ]},
+      {title:'2. Acesso ao currículo e planejamento',description:'Descreva objetivos, estratégias e recursos que garantam acesso, participação e aprendizagem.',fields:[
+        {key:'learning_objectives',label:'Objetivos de aprendizagem',placeholder:'Objetivos curriculares definidos pelo professor responsável.'},
+        {key:'curriculum_access',label:'Acesso ao currículo e barreiras identificadas',placeholder:'Conteúdos, habilidades e barreiras de acesso.'},
+        {key:'teaching_strategies',label:'Estratégias de ensino e flexibilizações',placeholder:'Estratégias, organização de tempos, agrupamentos, instruções e mediações.'},
+        {key:'accessibility_resources',label:'Recursos de acessibilidade e materiais',placeholder:'Materiais acessíveis, comunicação alternativa, tecnologia assistiva e recursos.'},
+        {key:'assessment_strategies',label:'Avaliação e evidências de aprendizagem',placeholder:'Como o estudante demonstrará o que aprendeu e como isso será registrado?'}
+      ]},
+      {title:'3. Acompanhamento e participação',description:'Registre a participação da família e a revisão do planejamento.',fields:[
+        {key:'contribution',label:'Contribuição do professor especializado / Ensino Colaborativo',placeholder:'Orientações, recursos e apoios compartilhados.'},
+        {key:'family_participation',label:'Participação da família e ciência',placeholder:'Registre a participação e a ciência, quando realizadas.'},
+        {key:'review_date',label:'Data prevista para revisão',placeholder:'',type:'date'}
+      ]}
+    ],
+    note:'O PEI deve ser elaborado pelo professor regente ou do componente curricular, com apoio do professor especializado. O INCLUir organiza a colaboração e o acompanhamento, sem substituir a responsabilidade do docente.'
+  }
+};
+
+export default function StudentInstrumentPage() {
+  const params = useParams<{id:string; instrument:string}>();
+  const router = useRouter();
+  const studentId = params.id;
+  const instrument = instruments[params.instrument];
+  const [student,setStudent] = useState<{id:string;full_name:string;grade:string|null;registration_code:string|null}|null>(null);
+  const [values,setValues] = useState<Record<string,string>>({});
+  const [status,setStatus] = useState('');
+  const [recordId,setRecordId] = useState<string|null>(null);
+  const [loading,setLoading] = useState(true);
+  const [saving,setSaving] = useState(false);
+  const [error,setError] = useState('');
+  const [message,setMessage] = useState('');
+  const fields = useMemo(()=>instrument?.sections.flatMap(section=>section.fields)??[],[instrument]);
+
+  const load = useCallback(async()=>{
+    if(!instrument){setLoading(false);return;}
+    setLoading(true);setError('');
+    const supabase=createClient();
+    const [studentResult,recordResult]=await Promise.all([
+      supabase.from('students').select('id,full_name,grade,registration_code').eq('id',studentId).maybeSingle(),
+      supabase.from(instrument.table).select('*').eq('student_id',studentId).order('created_at',{ascending:false}).limit(1).maybeSingle()
+    ]);
+    if(studentResult.error||!studentResult.data){setError('Não foi possível localizar o estudante.');setStudent(null);setLoading(false);return;}
+    setStudent(studentResult.data);
+    const next:Record<string,string>={};
+    fields.forEach(field=>{next[field.key]='';});
+    if(recordResult.error){setError('Não foi possível carregar o registro.');}
+    else if(recordResult.data){
+      setRecordId(recordResult.data.id);
+      setStatus(recordResult.data[instrument.statusKey]??instrument.statuses[0].value);
+      fields.forEach(field=>{next[field.key]=recordResult.data[field.key]==null?'':String(recordResult.data[field.key]);});
+    }else{setRecordId(null);setStatus(instrument.statuses[0].value);}
+    setValues(next);setLoading(false);
+  },[studentId,instrument,fields]);
+
+  useEffect(()=>{void load();},[load]);
+
+  function update(key:string,value:string){setValues(current=>({...current,[key]:value}));}
+
+  async function save(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();if(!instrument||!student)return;
+    setSaving(true);setError('');setMessage('');
+    const supabase=createClient();
+    const {data:auth,error:authError}=await supabase.auth.getUser();
+    if(authError||!auth.user){setError('Sua sessão expirou. Entre novamente.');setSaving(false);return;}
+    const payload:Record<string,unknown>={owner_id:auth.user.id,student_id:student.id,[instrument.statusKey]:status,updated_at:new Date().toISOString()};
+    fields.forEach(field=>{payload[field.key]=values[field.key]?.trim()||null;});
+    const result=recordId
+      ? await supabase.from(instrument.table).update(payload).eq('id',recordId).select('id').single()
+      : await supabase.from(instrument.table).insert(payload).select('id').single();
+    if(result.error){setError('Não foi possível salvar. Confira os campos e tente novamente.');setSaving(false);return;}
+    setRecordId(result.data.id);setMessage('Registro salvo com sucesso.');setSaving(false);
+  }
+
+  function printDocument(){window.print();}
+
+  if(!instrument)return <main className="students-page"><section className="students-list-panel"><h1>Módulo não encontrado</h1><Link href="/estudantes">Voltar</Link></section></main>;
+
+  return <main className="students-page">
+    <header className="students-topbar"><Link href={student?'/estudantes/'+studentId:'/estudantes'} className="students-back">← Cadastro do estudante</Link><span className="students-brand"><span className="students-brand-symbol"/> INCLUir</span></header>
+    {loading?<section className="students-list-panel"><div className="students-empty">Carregando documento…</div></section>:student?<>
+      <section className="students-heading"><div><span className="students-eyebrow">PRONTUÁRIO PEDAGÓGICO</span><h1>{instrument.title}</h1><p>{student.full_name} · {student.grade||'Ano/série não informado'} · RA: {student.registration_code||'Não informado'}</p></div><div className="anamnesis-heading-actions"><span className="student-status student-status-em_investigacao">{instrument.statuses.find(item=>item.value===status)?.label||'Em elaboração'}</span><button className="students-secondary-button print-action" type="button" onClick={printDocument}>Gerar PDF / Imprimir</button></div></section>
+      <div className="anamnesis-intro"><strong>{instrument.title}</strong><p>{instrument.subtitle}</p><p>{instrument.note}</p></div>
+      <article className="print-document" aria-label="Documento para impressão">
+        <header className="print-document-header"><div className="print-document-brand">INCLUir</div><div><strong>REGISTRO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</strong><span>{instrument.title}</span></div></header>
+        <section className="print-student-identification"><h2>Identificação do estudante</h2><p><strong>Estudante:</strong> {student.full_name}</p><p><strong>Ano / Série:</strong> {student.grade||'Não informado'} <strong>RA:</strong> {student.registration_code||'Não informado'}</p><p><strong>Situação:</strong> {instrument.statuses.find(item=>item.value===status)?.label||status}</p></section>
+        {instrument.sections.map(section=><section className="print-anamnesis-section" key={section.title}><h2>{section.title}</h2>{section.fields.filter(field=>values[field.key]?.trim()).map(field=><div className="print-anamnesis-field" key={field.key}><h3>{field.label}</h3><p>{values[field.key]}</p></div>)}</section>)}
+        <p className="print-document-note">{instrument.note}</p><footer className="print-document-footer"><span>INCLUir · Gestão da Educação Especial</span><span>Emitido em {new Date().toLocaleDateString('pt-BR')}</span></footer>
+      </article>
+      <form className="anamnesis-form" onSubmit={save}>
+        <section className="anamnesis-meta"><label className="student-field">Situação do documento<select value={status} onChange={event=>setStatus(event.target.value)}>{instrument.statuses.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label></section>
+        {instrument.sections.map(section=><section className="anamnesis-section" key={section.title}><div className="anamnesis-section-heading"><h2>{section.title}</h2><p>{section.description}</p></div><div className="anamnesis-fields">{section.fields.map(field=><label className="student-field" key={field.key}>{field.label}{field.type==='date'?<input type="date" value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)}/>:<textarea rows={4} value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)} placeholder={field.placeholder}/>}</label>)}</div></section>)}
+        <div className="anamnesis-actions"><button className="students-secondary-button" type="button" onClick={()=>router.push('/estudantes/'+studentId)}>Voltar ao prontuário</button><button className="students-primary-button" type="submit" disabled={saving}>{saving?'Salvando…':'Salvar documento'}</button></div>
+      </form>
+      {error&&<p className="students-alert students-alert-error" role="alert">{error}</p>}{message&&<p className="students-alert students-alert-success" role="status">{message}</p>}
+    </>:<section className="students-list-panel"><div className="students-empty">Estudante não encontrado.</div></section>}
+    <p className="students-safety-note"><strong>Confidencialidade:</strong> utilize registros objetivos, necessários ao planejamento educacional e baseados em informações observadas ou compartilhadas.</p>
+    <footer className="students-footer">INCLUir · Gestão da Educação Especial <span>Documento pedagógico · 2026</span></footer>
+  </main>;
+}

@@ -155,8 +155,8 @@ export default function AnamnesisPage() {
         <div className="anamnesis-intro"><strong>Registro de informações compartilhadas pela família</strong><p>A anamnese reúne relatos e informações para compreender o contexto do estudante e planejar apoios. Não é instrumento de diagnóstico. Preencha apenas o que foi informado; deixe em branco o que não foi perguntado ou não se aplica.</p></div>
         <article className="print-document" aria-label="Documento para impressão">
           <header className="print-document-header">
-            <div className="print-document-brand">INCLUir</div>
-            <div><strong>REGISTRO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</strong><span>Anamnese – informações compartilhadas pela família</span></div>
+            {schoolBrand?.logoUrl ? <img className="print-school-logo" src={schoolBrand.logoUrl} alt="Logotipo institucional"/> : <div className="print-document-brand">INCLUir</div>}
+            <div><strong>REGISTRO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</strong><span>{schoolBrand?.name || "INCLUir · Gestão da Educação Especial"}</span>{schoolBrand?.address && <span>{schoolBrand.address}</span>}{schoolBrand?.phone && <span>Telefone: {schoolBrand.phone}</span>}{schoolBrand?.email && <span>{schoolBrand.email}</span>}<span>Anamnese – informações compartilhadas pela família</span></div>
           </header>
           <section className="print-student-identification">
             <h2>Identificação do estudante</h2>

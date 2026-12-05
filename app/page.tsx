@@ -14,12 +14,16 @@ type DashboardStats = {
 };
 
 const modules = [
-  { icon: '◎', title: 'Estudantes', description: 'Cadastros, turmas, documentos e acompanhamento individual.', href: '/estudantes', label: 'Acessar estudantes' },
-  { icon: '▤', title: 'Estudo de Caso', description: 'Organização de informações, barreiras, potencialidades e apoios.', href: '#em-breve', label: 'Em planejamento' },
-  { icon: '✎', title: 'Anamnese', description: 'Registro de informações relevantes para o acompanhamento pedagógico.', href: '#anamnese', label: 'Acompanhar registros' },
-  { icon: '▦', title: 'PAEE e PEI', description: 'Planejamento articulado e acompanhamento dos apoios pedagógicos.', href: '#em-breve', label: 'Em planejamento' },
-  { icon: '↗', title: 'Ensino Colaborativo', description: 'Registros de observação, planejamento e ações conjuntas.', href: '#em-breve', label: 'Em planejamento' },
-  { icon: '◷', title: 'Relatórios e PDFs', description: 'Documentos organizados para impressão, compartilhamento e arquivo.', href: '#documentos', label: 'Central de documentos' },
+  { icon: '◎', title: 'Estudantes', description: 'Cadastros, prontuários, documentos e acompanhamento individual.', href: '/estudantes', label: 'Acessar estudantes' },
+  { icon: '▤', title: 'Estudo de Caso, PAEE e PEI', description: 'Instrumentos pedagógicos vinculados ao prontuário do estudante.', href: '/estudantes', label: 'Abrir prontuários' },
+  { icon: '◷', title: 'AEE – Sala de Recursos', description: 'Atendimentos, frequência, objetivos, estratégias e evidências.', href: '/modulos/aee', label: 'Registrar atendimento' },
+  { icon: '↗', title: 'Ensino Colaborativo', description: 'Planejamento conjunto, orientações e ações compartilhadas.', href: '/modulos/ensino-colaborativo', label: 'Registrar colaboração' },
+  { icon: '⌕', title: 'Observação e Barreiras', description: 'Situações observadas, barreiras e possibilidades de apoio.', href: '/modulos/observacoes', label: 'Nova observação' },
+  { icon: '▧', title: 'Biblioteca de Recursos', description: 'Atividades, jogos, recursos visuais e acessibilizações.', href: '/modulos/biblioteca', label: 'Acessar biblioteca' },
+  { icon: '▦', title: 'Agenda e Atendimentos', description: 'Organização da rotina, reuniões e compromissos.', href: '/modulos/agenda', label: 'Abrir agenda' },
+  { icon: '▤', title: 'Relatórios Semanais', description: 'Ações realizadas, pendências e encaminhamentos.', href: '/modulos/relatorios', label: 'Criar relatório' },
+  { icon: '▣', title: 'Solicitações', description: 'Pedidos de apoio, encaminhamentos e devolutivas.', href: '/modulos/solicitacoes', label: 'Acompanhar solicitações' },
+  { icon: '▧', title: 'Documentos e PDFs', description: 'Arquivos dos estudantes e emissão de documentos A4.', href: '/documentos', label: 'Abrir central' },
 ];
 
 const emptyStats: DashboardStats = { students: 0, eligible: 0, underReview: 0, anamneses: 0, completedAnamneses: 0 };
@@ -83,6 +87,11 @@ export default function Home() {
         <Link className="nav-item active" href="/">⌂ <span>Dashboard</span></Link>
         <Link className="nav-item" href="/estudantes">◎ <span>Estudantes</span></Link>
         <a className="nav-item" href="#modulos">▦ <span>Módulos</span></a>
+        <Link className="nav-item" href="/modulos/aee">◷ <span>AEE</span></Link>
+        <Link className="nav-item" href="/modulos/ensino-colaborativo">↗ <span>Ensino Colaborativo</span></Link>
+        <Link className="nav-item" href="/modulos/biblioteca">▧ <span>Biblioteca</span></Link>
+        <Link className="nav-item" href="/modulos/agenda">◷ <span>Agenda</span></Link>
+        <Link className="nav-item" href="/documentos">▣ <span>Documentos</span></Link>
         <a className="nav-item" href="#indicadores">▤ <span>Indicadores</span></a>
         <a className="nav-item" href="#documentos">▧ <span>Documentos e PDFs</span></a>
         <div className="sidebar-note"><span className="note-dot"/> Ambiente de desenvolvimento<br/><small>Utilize somente dados fictícios.</small></div>
@@ -115,9 +124,9 @@ export default function Home() {
         <div className="section-heading" id="modulos"><div><span className="eyebrow">ACESSO RÁPIDO</span><h2>Módulos da plataforma</h2></div><span className="count">Ambiente em implantação</span></div>
         <div className="module-grid">{modules.map((item) => <article className="module-card" key={item.title}><div className="module-icon">{item.icon}</div><div className="module-copy"><h3>{item.title}</h3><p>{item.description}</p></div><div className="module-foot"><Link href={item.href}>{item.label} <span className="arrow">↗</span></Link></div></article>)}</div>
 
-        <section className="dashboard-document-panel" id="documentos"><div className="dashboard-document-icon">PDF</div><div><span className="eyebrow">DOCUMENTOS INSTITUCIONAIS</span><h2>Geração e impressão em PDF</h2><p>Os documentos do estudante, planos e relatórios terão opção de gerar PDF em formato A4, com cabeçalho institucional, identificação, data e paginação. A emissão ficará disponível no próprio documento e em uma central de relatórios.</p><span className="dashboard-planned-label">Funcionalidade prevista para a próxima etapa</span></div></section>
+        <section className="dashboard-document-panel" id="documentos"><div className="dashboard-document-icon">PDF</div><div><span className="eyebrow">DOCUMENTOS INSTITUCIONAIS</span><h2>Central de documentos e PDFs</h2><p>Acesse os arquivos vinculados aos prontuários e emita documentos pedagógicos em formato A4. Os formulários de Anamnese, Estudo de Caso, PAEE e PEI possuem opção de impressão e salvamento em PDF.</p><Link href="/documentos" className="dashboard-primary-link">Acessar central de documentos →</Link></div></section>
 
-        <section className="dashboard-note" id="em-breve"><strong>Desenvolvimento por etapas</strong><p>Os indicadores exibem somente dados realmente registrados. Os módulos ainda em planejamento serão habilitados conforme seus formulários, regras de acesso e fluxos forem implementados.</p></section>
+        <section className="dashboard-note" id="em-breve"><strong>Uso responsável dos registros</strong><p>Os indicadores exibem somente dados registrados. As informações são privadas por conta e devem ser objetivas, necessárias ao planejamento educacional e baseadas em observações ou relatos efetivamente compartilhados.</p></section>
         <footer>INCLUir · Gestão da Educação Especial <span>Desenvolvimento em etapas · 2026</span></footer>
       </section>
     </main>

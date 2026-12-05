@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
+type ClassOption = { id: string; name: string; grade: string | null };
 type Student = {
   id: string;
   full_name: string;

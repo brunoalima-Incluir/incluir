@@ -109,24 +109,40 @@ alter table public.observation_records enable row level security;
 alter table public.resource_library enable row level security;
 alter table public.appointments enable row level security;
 
+drop policy if exists aee_sessions_owner_select on public.aee_sessions;
 create policy aee_sessions_owner_select on public.aee_sessions for select to authenticated using ((select auth.uid()) = owner_id);
+drop policy if exists aee_sessions_owner_insert on public.aee_sessions;
 create policy aee_sessions_owner_insert on public.aee_sessions for insert to authenticated with check ((select auth.uid()) = owner_id);
+drop policy if exists aee_sessions_owner_update on public.aee_sessions;
 create policy aee_sessions_owner_update on public.aee_sessions for update to authenticated using ((select auth.uid()) = owner_id) with check ((select auth.uid()) = owner_id);
+drop policy if exists aee_sessions_owner_delete on public.aee_sessions;
 create policy aee_sessions_owner_delete on public.aee_sessions for delete to authenticated using ((select auth.uid()) = owner_id);
 
+drop policy if exists observation_records_owner_select on public.observation_records;
 create policy observation_records_owner_select on public.observation_records for select to authenticated using ((select auth.uid()) = owner_id);
+drop policy if exists observation_records_owner_insert on public.observation_records;
 create policy observation_records_owner_insert on public.observation_records for insert to authenticated with check ((select auth.uid()) = owner_id);
+drop policy if exists observation_records_owner_update on public.observation_records;
 create policy observation_records_owner_update on public.observation_records for update to authenticated using ((select auth.uid()) = owner_id) with check ((select auth.uid()) = owner_id);
+drop policy if exists observation_records_owner_delete on public.observation_records;
 create policy observation_records_owner_delete on public.observation_records for delete to authenticated using ((select auth.uid()) = owner_id);
 
+drop policy if exists resource_library_owner_select on public.resource_library;
 create policy resource_library_owner_select on public.resource_library for select to authenticated using ((select auth.uid()) = owner_id);
+drop policy if exists resource_library_owner_insert on public.resource_library;
 create policy resource_library_owner_insert on public.resource_library for insert to authenticated with check ((select auth.uid()) = owner_id);
+drop policy if exists resource_library_owner_update on public.resource_library;
 create policy resource_library_owner_update on public.resource_library for update to authenticated using ((select auth.uid()) = owner_id) with check ((select auth.uid()) = owner_id);
+drop policy if exists resource_library_owner_delete on public.resource_library;
 create policy resource_library_owner_delete on public.resource_library for delete to authenticated using ((select auth.uid()) = owner_id);
 
+drop policy if exists appointments_owner_select on public.appointments;
 create policy appointments_owner_select on public.appointments for select to authenticated using ((select auth.uid()) = owner_id);
+drop policy if exists appointments_owner_insert on public.appointments;
 create policy appointments_owner_insert on public.appointments for insert to authenticated with check ((select auth.uid()) = owner_id);
+drop policy if exists appointments_owner_update on public.appointments;
 create policy appointments_owner_update on public.appointments for update to authenticated using ((select auth.uid()) = owner_id) with check ((select auth.uid()) = owner_id);
+drop policy if exists appointments_owner_delete on public.appointments;
 create policy appointments_owner_delete on public.appointments for delete to authenticated using ((select auth.uid()) = owner_id);
 
 grant select, insert, update, delete on public.aee_sessions, public.observation_records, public.resource_library, public.appointments to authenticated;

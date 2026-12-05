@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
 function LearningSpaceIllustration() {
@@ -85,7 +86,7 @@ export default function LoginPage() {
     <main className="login-page">
       <section className="login-story" aria-label="Apresentação do INCLUir">
         <div className="login-story-inner">
-          <a className="login-brand" href="/" aria-label="INCLUir - página inicial">
+          <Link className="login-brand" href="/" aria-label="INCLUir - página inicial">
             <span className="brand-symbol" aria-hidden="true" />
             <span><strong>INCLUir</strong><small>GESTÃO DA EDUCAÇÃO ESPECIAL</small></span>
           </a>

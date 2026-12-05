@@ -21,7 +21,8 @@ const statusLabels: Record<Student['eligibility_status'], string> = {
 };
 
 export default function StudentsPage() {
-  const [students, setStudents] = useState<Student[]>([]);\n  const [classes, setClasses] = useState<ClassOption[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [classes, setClasses] = useState<ClassOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -29,7 +30,8 @@ export default function StudentsPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [fullName, setFullName] = useState('');
-  const [registrationCode, setRegistrationCode] = useState('');\n  const [classId, setClassId] = useState('');
+  const [registrationCode, setRegistrationCode] = useState('');
+  const [classId, setClassId] = useState('');
   const [grade, setGrade] = useState('');
   const [eligibilityStatus, setEligibilityStatus] = useState<Student['eligibility_status']>('em_investigacao');
   const [supportLevel, setSupportLevel] = useState('');

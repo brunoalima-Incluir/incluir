@@ -1,4 +1,5 @@
 -- Expansão dos módulos pedagógicos e de acompanhamento do INCLUir
+alter table public.schools add column if not exists phone text, add column if not exists email text, add column if not exists logo_path text;
 -- As alterações foram aplicadas e verificadas no projeto Supabase vinculado.
 
 alter table public.case_studies

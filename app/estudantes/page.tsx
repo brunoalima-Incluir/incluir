@@ -160,7 +160,7 @@ export default function StudentsPage() {
           <div className="students-table-wrap">
             <table className="students-table">
               <thead><tr><th>Estudante</th><th>RA / Registro</th><th>Ano / Série</th><th>Elegibilidade</th><th>Nível de apoio</th></tr></thead>
-              <tbody>{filteredStudents.map((student) => <tr key={student.id}><td><strong>{student.full_name}</strong></td><td>{student.registration_code || '—'}</td><td>{student.grade || '—'}</td><td><span className={`student-status student-status-${student.eligibility_status}`}>{statusLabels[student.eligibility_status]}</span></td><td>{student.support_level || '—'}</td></tr>)}</tbody>
+              <tbody>{filteredStudents.map((student) => <tr key={student.id}><td><Link className="student-name-link" href={`/estudantes/${student.id}`}><strong>{student.full_name}</strong><span>Ver cadastro →</span></Link></td><td>{student.registration_code || '—'}</td><td>{student.grade || '—'}</td><td><span className={`student-status student-status-${student.eligibility_status}`}>{statusLabels[student.eligibility_status]}</span></td><td>{student.support_level || '—'}</td></tr>)}</tbody>
             </table>
           </div>
         )}

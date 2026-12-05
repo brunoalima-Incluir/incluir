@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import Link from 'next/link';
 
 const modules = [
   { icon: '◎', title: 'Estudantes', description: 'Cadastros, turmas e acompanhamento individual.', status: 'Estrutura inicial' },
@@ -37,7 +38,8 @@ export default function Home() {
       <aside className="sidebar">
         <div className="brand"><span className="brand-mark" aria-hidden="true" /><div><strong>INCLUir</strong><small>Gestão da Educação Especial</small></div></div>
         <div className="nav-label">AMBIENTE DE TRABALHO</div>
-        <a className="nav-item active" href="#inicio">⌂ <span>Visão geral</span></a>
+        <Link className="nav-item active" href="/">⌂ <span>Visão geral</span></Link>
+        <Link className="nav-item" href="/estudantes">◎ <span>Estudantes</span></Link>
         <a className="nav-item" href="#modulos">▦ <span>Módulos</span></a>
         <a className="nav-item" href="#registros">▤ <span>Registros</span></a>
         <a className="nav-item" href="#configuracoes">⚙ <span>Configurações</span></a>

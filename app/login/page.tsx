@@ -7,47 +7,67 @@ import { createClient } from '@/lib/supabase/client';
 
 function LearningSpaceIllustration() {
   return (
-    <svg className="learning-illustration" viewBox="0 0 620 430" role="img" aria-labelledby="learning-title">
-      <title id="learning-title">Ilustração de um espaço acolhedor de aprendizagem, com livros, materiais pedagógicos e formas coloridas</title>
+    <svg className="learning-illustration" viewBox="0 0 700 440" role="img" aria-labelledby="learning-title">
+      <title id="learning-title">Sala de recursos multifuncionais com crianças usando tablet, comunicação alternativa e recursos de acessibilidade</title>
       <defs>
-        <linearGradient id="desk" x1="0" x2="1"><stop offset="0" stopColor="#e8c878"/><stop offset="1" stopColor="#d8ad55"/></linearGradient>
+        <linearGradient id="roomWall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f7f1e5"/><stop offset="1" stopColor="#dce9e4"/></linearGradient>
+        <linearGradient id="tableTop" x1="0" x2="1"><stop offset="0" stopColor="#e8c77f"/><stop offset="1" stopColor="#c99c55"/></linearGradient>
       </defs>
-      <circle cx="310" cy="210" r="184" fill="#294b68" opacity=".55"/>
-      <circle cx="310" cy="210" r="145" fill="#315775" opacity=".55"/>
-      <path d="M104 332h414" stroke="#91a9b9" strokeWidth="3" strokeLinecap="round" opacity=".5"/>
-      <rect x="145" y="95" width="128" height="174" rx="12" fill="#f3eee4"/>
-      <path d="M161 119h96M161 132h72" stroke="#c7d3d7" strokeWidth="5" strokeLinecap="round"/>
-      <rect x="161" y="151" width="25" height="91" rx="5" fill="#d8ad55"/>
-      <rect x="191" y="166" width="24" height="76" rx="5" fill="#6da49a"/>
-      <rect x="220" y="143" width="37" height="99" rx="5" fill="#7f98b2"/>
-      <path d="M160 269h100" stroke="#d9e0e3" strokeWidth="5" strokeLinecap="round"/>
-      <rect x="348" y="106" width="116" height="128" rx="12" fill="#f8f4eb"/>
-      <rect x="365" y="125" width="82" height="13" rx="6" fill="#d8ad55"/>
-      <rect x="365" y="150" width="58" height="13" rx="6" fill="#6da49a"/>
-      <rect x="365" y="175" width="72" height="13" rx="6" fill="#8ea4bc"/>
-      <path d="M400 235v27m-20 0h40" stroke="#d9e0e3" strokeWidth="6" strokeLinecap="round"/>
-      <path d="M202 311h220l-24 25H226z" fill="url(#desk)"/>
-      <path d="M235 336v44m155-44v44" stroke="#d8ad55" strokeWidth="9" strokeLinecap="round"/>
-      <path d="M272 295c23-19 50-19 73 0v38c-23-18-50-18-73 0z" fill="#fffaf0"/>
-      <path d="M345 295c23-19 50-19 73 0v38c-23-18-50-18-73 0z" fill="#e8e2d6"/>
-      <path d="M345 295v38" stroke="#b5a994" strokeWidth="2"/>
-      <path d="M293 308h35m-35 9h27m43-9h35m-35 9h27" stroke="#b6c5c4" strokeWidth="3" strokeLinecap="round"/>
-      <circle cx="310" cy="76" r="22" fill="#e5bd64"/>
-      <path d="M310 98v35" stroke="#e5bd64" strokeWidth="5" strokeLinecap="round"/>
-      <path d="M296 130h28" stroke="#e5bd64" strokeWidth="5" strokeLinecap="round"/>
-      <rect x="93" y="285" width="52" height="47" rx="10" fill="#6da49a"/>
-      <circle cx="119" cy="308" r="10" fill="#dcece5"/>
-      <path d="M487 278c-19-30-17-57 5-82 20 27 21 54-5 82z" fill="#82aa91"/>
-      <path d="M488 283c-2-30 7-48 22-58" stroke="#d4e0cf" strokeWidth="3" fill="none"/>
-      <path d="M466 284h52l-7 43h-38z" fill="#d9ad72"/>
-      <circle cx="500" cy="112" r="11" fill="#6da49a"/>
-      <path d="M500 123v30m-12-16h24" stroke="#6da49a" strokeWidth="4" strokeLinecap="round"/>
-      <path d="M118 91l12-12 12 12-12 12z" fill="#d9ad55"/>
-      <circle cx="520" cy="190" r="8" fill="#e5bd64"/>
+      <rect x="20" y="16" width="660" height="395" rx="28" fill="#dce8e7" opacity=".22"/>
+      <rect x="48" y="28" width="604" height="350" rx="22" fill="url(#roomWall)"/>
+      <rect x="77" y="55" width="150" height="142" rx="10" fill="#b7d5d2"/>
+      <rect x="87" y="65" width="130" height="122" rx="5" fill="#eaf5f0"/>
+      <path d="M152 65v122M87 126h130" stroke="#9abbb8" strokeWidth="5"/>
+      <path d="M100 176c20-39 39-45 55-18 15-25 34-29 51-1" fill="none" stroke="#83aa91" strokeWidth="6" strokeLinecap="round"/>
+      <rect x="250" y="56" width="175" height="88" rx="12" fill="#fffaf0"/>
+      <text x="337" y="91" textAnchor="middle" fill="#244766" fontSize="17" fontWeight="700">CADA JEITO</text>
+      <text x="337" y="115" textAnchor="middle" fill="#244766" fontSize="17" fontWeight="700">DE APRENDER</text>
+      <path d="M291 126h91" stroke="#e2b85e" strokeWidth="5" strokeLinecap="round"/>
+      <rect x="458" y="54" width="155" height="145" rx="12" fill="#fffaf0"/>
+      <rect x="474" y="70" width="122" height="24" rx="7" fill="#23496b"/>
+      <text x="535" y="87" textAnchor="middle" fill="#fff" fontSize="11" fontWeight="700">ACESSIBILIDADE</text>
+      <rect x="476" y="106" width="26" height="26" rx="7" fill="#e7bd62"/><path d="M484 119h10m-5-5v10" stroke="#fff" strokeWidth="2.5" strokeLinecap="round"/>
+      <rect x="511" y="106" width="26" height="26" rx="7" fill="#79a99b"/><path d="M518 119l5 5 8-10" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round"/>
+      <rect x="546" y="106" width="26" height="26" rx="7" fill="#8da7c0"/><circle cx="559" cy="119" r="7" fill="none" stroke="#fff" strokeWidth="2"/>
+      <text x="535" y="157" textAnchor="middle" fill="#587080" fontSize="11">Respeito • autonomia</text>
+      <text x="535" y="174" textAnchor="middle" fill="#587080" fontSize="11">• participação</text>
+      <path d="M92 298h516l-34 34H126z" fill="url(#tableTop)"/>
+      <path d="M151 331v52m398-52v52" stroke="#b88948" strokeWidth="12" strokeLinecap="round"/>
+      <rect x="264" y="247" width="150" height="92" rx="13" fill="#183d5a" transform="rotate(-5 264 247)"/>
+      <rect x="275" y="257" width="128" height="70" rx="7" fill="#e9f3f4" transform="rotate(-5 275 257)"/>
+      <g transform="rotate(-5 339 292)">
+        <rect x="285" y="266" width="24" height="20" rx="5" fill="#e8bd62"/><circle cx="297" cy="276" r="5" fill="#fff"/>
+        <rect x="315" y="266" width="24" height="20" rx="5" fill="#78a99b"/><path d="M321 276h12" stroke="#fff" strokeWidth="2"/>
+        <rect x="345" y="266" width="24" height="20" rx="5" fill="#8ea7c0"/><path d="M352 272h10m-10 7h10" stroke="#fff" strokeWidth="2"/>
+        <rect x="375" y="266" width="20" height="20" rx="5" fill="#d58c76"/><circle cx="385" cy="276" r="5" fill="#fff"/>
+        <rect x="285" y="293" width="24" height="20" rx="5" fill="#8ea7c0"/><path d="M291 303h12" stroke="#fff" strokeWidth="2"/>
+        <rect x="315" y="293" width="24" height="20" rx="5" fill="#e8bd62"/><circle cx="327" cy="303" r="5" fill="#fff"/>
+        <rect x="345" y="293" width="24" height="20" rx="5" fill="#d58c76"/><path d="M351 303h12" stroke="#fff" strokeWidth="2"/>
+        <rect x="375" y="293" width="20" height="20" rx="5" fill="#78a99b"/><path d="M380 303h10" stroke="#fff" strokeWidth="2"/>
+      </g>
+      <rect x="105" y="249" width="112" height="77" rx="12" fill="#1c496c" transform="rotate(5 105 249)"/>
+      <rect x="115" y="258" width="92" height="57" rx="7" fill="#eaf3f5" transform="rotate(5 115 258)"/>
+      <path d="M139 285h43m-22-13v26" stroke="#6b9f99" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M218 239c-7-38 8-67 41-75 30-7 53 13 55 45l-2 38z" fill="#5c392f"/>
+      <circle cx="264" cy="211" r="31" fill="#bd805e"/>
+      <path d="M236 203c8-34 53-42 66-8-16-8-32-8-47 0-6 4-12 7-19 8z" fill="#3b2b2a"/>
+      <path d="M220 245c19-18 69-20 91 0l17 54H205z" fill="#e5bd65"/>
+      <path d="M244 250l-19 48m61-47 21 46" stroke="#bd805e" strokeWidth="13" strokeLinecap="round"/>
+      <path d="M430 229c-3-34 13-58 42-60 29-2 48 19 45 48l-5 30z" fill="#3a2b27"/>
+      <circle cx="472" cy="213" r="29" fill="#e0ad8d"/>
+      <path d="M444 207c7-31 48-39 62-8-17-7-37-7-62 8z" fill="#3a2b27"/>
+      <path d="M423 249c20-19 76-19 97 3l16 48H407z" fill="#78a99b"/>
+      <path d="M437 253l-15 40m67-38 20 38" stroke="#e0ad8d" strokeWidth="12" strokeLinecap="round"/>
+      <circle cx="471" cy="213" r="2.5" fill="#263d50"/><circle cx="487" cy="213" r="2.5" fill="#263d50"/>
+      <path d="M474 226q8 7 15 0" stroke="#9a5f54" strokeWidth="2" fill="none" strokeLinecap="round"/>
+      <path d="M235 219q27 17 54 0" stroke="#e8d4b0" strokeWidth="5" fill="none"/>
+      <rect x="563" y="223" width="48" height="61" rx="8" fill="#e7bd62"/>
+      <path d="M572 241h30m-30 11h23m-23 11h27" stroke="#fffaf0" strokeWidth="4" strokeLinecap="round"/>
+      <circle cx="92" cy="220" r="18" fill="#e7bd62" opacity=".9"/><path d="M83 220h18m-9-9v18" stroke="#fff" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M605 36l8-8 8 8-8 8z" fill="#e7bd62"/>
     </svg>
   );
 }
-
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -92,12 +112,12 @@ export default function LoginPage() {
           </Link>
           <div className="story-copy">
             <span className="story-kicker"><i /> EDUCAÇÃO ESPECIAL EM REDE</span>
-            <h1>Todo estudante tem um jeito único de <em>aprender.</em></h1>
-            <p>Um espaço para planejar, registrar e acompanhar práticas que reconhecem potencialidades e constroem caminhos para a aprendizagem.</p>
+            <h1>Cada criança aprende de um jeito. <em>Todo jeito importa.</em></h1>
+            <p>Um ambiente para planejar, registrar e acompanhar práticas inclusivas, com recursos de acessibilidade, tecnologia assistiva e respeito às singularidades.</p>
           </div>
           <LearningSpaceIllustration />
           <div className="story-values">
-            <span>Acolher</span><b>•</b><span>Reconhecer</span><b>•</b><span>Desenvolver</span>
+            <span>Acolher</span><b>•</b><span>Acessibilizar</span><b>•</b><span>Incluir</span>
           </div>
           <span className="story-foot">UM OLHAR ATENTO. MUITAS POSSIBILIDADES.</span>
         </div>

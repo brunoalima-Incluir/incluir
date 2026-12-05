@@ -61,3 +61,5 @@
 @media(max-width:900px){.login-page{grid-template-columns:minmax(0,1fr) minmax(390px,.9fr)}.login-story{padding:32px}.story-copy h1{font-size:34px}.learning-illustration{max-width:380px}}
 @media(max-width:700px){.login-page{display:block}.login-story{min-height:0;padding:25px 24px 20px}.login-story-inner{min-height:0}.brand-symbol{width:42px;height:42px}.login-brand strong{font-size:22px}.story-copy{margin-top:34px}.story-copy h1{font-size:31px;max-width:430px}.story-copy p{font-size:12px}.learning-illustration{width:min(78%,330px);margin:-3px auto -7px}.story-values{padding-top:0}.story-foot{margin-top:12px}.login-access{min-height:620px;padding:25px 24px 20px}.access-content{padding:42px 0;width:min(100%,410px)}.access-heading p{margin-bottom:27px}.access-footer{margin-top:auto}}
 @media(prefers-reduced-motion:reduce){.login-form input,.login-form button{transition:none}}
+
+.brand-mark{background:url('/incluir-simbolo.svg') center/contain no-repeat;border:0;border-radius:0;color:transparent}

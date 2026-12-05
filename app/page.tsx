@@ -11,6 +11,11 @@ type DashboardStats = {
   underReview: number;
   anamneses: number;
   completedAnamneses: number;
+  aeeSessions: number;
+  collaborations: number;
+  observations: number;
+  resources: number;
+  pendingRequests: number;
 };
 
 const modules = [
@@ -63,6 +68,11 @@ export default function Home() {
         underReview: reviewResult.count ?? 0,
         anamneses: anamnesisResult.count ?? 0,
         completedAnamneses: completedResult.count ?? 0,
+        aeeSessions: aeeResult.count ?? 0,
+        collaborations: collaborationResult.count ?? 0,
+        observations: observationResult.count ?? 0,
+        resources: resourceResult.count ?? 0,
+        pendingRequests: requestResult.count ?? 0,
       });
     }
     setLoadingStats(false);

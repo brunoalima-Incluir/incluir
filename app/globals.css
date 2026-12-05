@@ -63,3 +63,13 @@
 @media(prefers-reduced-motion:reduce){.login-form input,.login-form button{transition:none}}
 
 .brand-mark{background:url('/incluir-simbolo.svg') center/contain no-repeat;border:0;border-radius:0;color:transparent}
+
+
+/* Ação de encerramento da sessão */
+.profile{gap:12px}
+.logout-button{display:inline-flex;align-items:center;gap:9px;border:1px solid #dce3e9;border-radius:8px;background:#fff;color:#29445e;padding:9px 13px;font:700 11px 'DM Sans',sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.logout-button:hover{background:#f0f4f7;border-color:#bdcbd7}
+.logout-button:disabled{opacity:.6;cursor:wait}
+.logout-button span{font-size:14px}
+.logout-error{margin:-15px 0 18px;padding:10px 13px;border-radius:8px;background:#fff0ee;color:#a52b2b;font-size:12px}
+@media(max-width:700px){.profile{gap:8px}.logout-button{padding:8px 10px}.profile>span:nth-child(2){display:none}}

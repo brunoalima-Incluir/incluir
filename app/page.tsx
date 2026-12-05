@@ -26,7 +26,7 @@ const modules = [
   { icon: '▧', title: 'Documentos e PDFs', description: 'Arquivos dos estudantes e emissão de documentos A4.', href: '/documentos', label: 'Abrir central' },
 ];
 
-const emptyStats: DashboardStats = { students: 0, eligible: 0, underReview: 0, anamneses: 0, completedAnamneses: 0 };
+const emptyStats: DashboardStats = { students: 0, eligible: 0, underReview: 0, anamneses: 0, completedAnamneses: 0, aeeSessions: 0, collaborations: 0, observations: 0, resources: 0, pendingRequests: 0 };
 
 export default function Home() {
   const router = useRouter();
@@ -40,15 +40,20 @@ export default function Home() {
     setLoadingStats(true);
     setStatsError('');
     const supabase = createClient();
-    const [studentsResult, eligibleResult, reviewResult, anamnesisResult, completedResult] = await Promise.all([
+    const [studentsResult, eligibleResult, reviewResult, anamnesisResult, completedResult, aeeResult, collaborationResult, observationResult, resourceResult, requestResult] = await Promise.all([
       supabase.from('students').select('id', { count: 'exact', head: true }).eq('active', true),
       supabase.from('students').select('id', { count: 'exact', head: true }).eq('active', true).eq('eligibility_status', 'elegivel'),
       supabase.from('students').select('id', { count: 'exact', head: true }).eq('active', true).eq('eligibility_status', 'em_investigacao'),
       supabase.from('anamnesis_records').select('id', { count: 'exact', head: true }),
       supabase.from('anamnesis_records').select('id', { count: 'exact', head: true }).eq('status', 'concluida'),
+      supabase.from('aee_sessions').select('id', { count: 'exact', head: true }),
+      supabase.from('collaborations').select('id', { count: 'exact', head: true }),
+      supabase.from('observation_records').select('id', { count: 'exact', head: true }),
+      supabase.from('resource_library').select('id', { count: 'exact', head: true }),
+      supabase.from('requests').select('id', { count: 'exact', head: true }).in('status', ['aberta','em_andamento','aguardando_retorno']),
     ]);
 
-    const firstError = studentsResult.error || eligibleResult.error || reviewResult.error || anamnesisResult.error || completedResult.error;
+    const firstError = studentsResult.error || eligibleResult.error || reviewResult.error || anamnesisResult.error || completedResult.error || aeeResult.error || collaborationResult.error || observationResult.error || resourceResult.error || requestResult.error;
     if (firstError) {
       setStatsError('Não foi possível carregar todos os indicadores. Confira as permissões e tente atualizar.');
     } else {
@@ -119,6 +124,11 @@ export default function Home() {
             <article className="dashboard-stat"><span className="dashboard-stat-icon">✓</span><span className="dashboard-stat-label">Elegíveis</span><strong>{loadingStats ? '—' : stats.eligible}</strong><small>Com elegibilidade registrada</small></article>
             <article className="dashboard-stat"><span className="dashboard-stat-icon">◷</span><span className="dashboard-stat-label">Em investigação</span><strong>{loadingStats ? '—' : stats.underReview}</strong><small>Necessitam acompanhamento</small></article>
             <article className="dashboard-stat"><span className="dashboard-stat-icon">▤</span><span className="dashboard-stat-label">Anamneses concluídas</span><strong>{loadingStats ? '—' : stats.completedAnamneses}<small className="dashboard-stat-total"> / {loadingStats ? '—' : stats.anamneses} registros</small></strong><small>Registros finalizados</small></article>
+            <article className="dashboard-stat"><span className="dashboard-stat-icon">◷</span><span className="dashboard-stat-label">Atendimentos AEE</span><strong>{loadingStats ? '—' : stats.aeeSessions}</strong><small>Registros de atendimento</small></article>
+            <article className="dashboard-stat"><span className="dashboard-stat-icon">↗</span><span className="dashboard-stat-label">Ações colaborativas</span><strong>{loadingStats ? '—' : stats.collaborations}</strong><small>Planejamento e articulação</small></article>
+            <article className="dashboard-stat"><span className="dashboard-stat-icon">⌕</span><span className="dashboard-stat-label">Observações</span><strong>{loadingStats ? '—' : stats.observations}</strong><small>Registros de barreiras e apoios</small></article>
+            <article className="dashboard-stat"><span className="dashboard-stat-icon">▧</span><span className="dashboard-stat-label">Recursos na biblioteca</span><strong>{loadingStats ? '—' : stats.resources}</strong><small>Materiais cadastrados</small></article>
+            <article className="dashboard-stat"><span className="dashboard-stat-icon">!</span><span className="dashboard-stat-label">Solicitações pendentes</span><strong>{loadingStats ? '—' : stats.pendingRequests}</strong><small>Em aberto ou em andamento</small></article>
           </div>
         </section>
 

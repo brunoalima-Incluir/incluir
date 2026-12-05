@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
-type School={id:string;name:string;code:string|null;address:string|null};
+type School={id:string;name:string;code:string|null;address:string|null;phone:string|null;email:string|null;logo_path:string|null};
 type ClassRow={id:string;name:string;grade:string|null;shift:string|null;school_year:number};
 type StaffRow={id:string;full_name:string;role:string|null;email:string|null;active:boolean};
 
@@ -16,7 +16,7 @@ export default function SettingsPage(){
   const [schoolId,setSchoolId]=useState('');
   const [schoolName,setSchoolName]=useState('');
   const [schoolCode,setSchoolCode]=useState('');
-  const [schoolAddress,setSchoolAddress]=useState('');
+  const [schoolAddress,setSchoolAddress]=useState('');\n  const [schoolPhone,setSchoolPhone]=useState('');\n  const [schoolEmail,setSchoolEmail]=useState('');\n  const [logoUrl,setLogoUrl]=useState('');\n  const [logoBusy,setLogoBusy]=useState(false);
   const [className,setClassName]=useState('');
   const [grade,setGrade]=useState('');
   const [shift,setShift]=useState('Manhã');
@@ -31,7 +31,7 @@ export default function SettingsPage(){
   const load=useCallback(async()=>{
     setLoading(true);setError('');
     const [schoolResult,classResult,staffResult]=await Promise.all([
-      supabase.from('schools').select('id,name,code,address').order('name'),
+      supabase.from('schools').select('id,name,code,address,phone,email,logo_path').order('name'),
       supabase.from('classes').select('id,name,grade,shift,school_year').order('name'),
       supabase.from('staff').select('id,full_name,role,email,active').eq('active',true).order('full_name')
     ]);
@@ -43,10 +43,10 @@ export default function SettingsPage(){
   },[supabase]);
   useEffect(()=>{void load();},[load]);
 
-  async function addSchool(event:FormEvent<HTMLFormElement>){
+  async function uploadLogo(event:ChangeEvent<HTMLInputElement>){\n    const file=event.target.files?.[0];event.target.value='';if(!file)return;\n    if(!schoolId){setError('Cadastre ou selecione uma escola antes de enviar o logotipo.');return;}\n    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){setError('Envie PNG, JPG ou WEBP de até 5 MB.');return;}\n    setLogoBusy(true);setError('');const {data:auth}=await supabase.auth.getUser();\n    if(!auth.user){setError('Sua sessão expirou.');setLogoBusy(false);return;}\n    const path=auth.user.id+'/school/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');\n    const {error:uploadError}=await supabase.storage.from('student-files').upload(path,file,{contentType:file.type,upsert:false});\n    if(uploadError){setError('Não foi possível enviar o logotipo.');setLogoBusy(false);return;}\n    const {error:updateError}=await supabase.from('schools').update({logo_path:path}).eq('id',schoolId);\n    if(updateError){await supabase.storage.from('student-files').remove([path]);setError('O arquivo foi enviado, mas não foi possível vinculá-lo à escola.');setLogoBusy(false);return;}\n    const {data:signed}=await supabase.storage.from('student-files').createSignedUrl(path,3600);setLogoUrl(signed?.signedUrl??'');setMessage('Logotipo atualizado.');setLogoBusy(false);await load();\n  }\n\n  async function addSchool(event:FormEvent<HTMLFormElement>){
     event.preventDefault();setSaving(true);setError('');setMessage('');
-    const {error:saveError}=await supabase.from('schools').insert({name:schoolName.trim(),code:schoolCode.trim()||null,address:schoolAddress.trim()||null});
-    if(saveError)setError('Não foi possível cadastrar a escola.');else{setSchoolName('');setSchoolCode('');setSchoolAddress('');setMessage('Escola cadastrada.');await load();}
+    const {error:saveError}=await supabase.from('schools').insert({name:schoolName.trim(),code:schoolCode.trim()||null,address:schoolAddress.trim()||null,phone:schoolPhone.trim()||null,email:schoolEmail.trim()||null});
+    if(saveError)setError('Não foi possível cadastrar a escola.');else{setSchoolName('');setSchoolCode('');setSchoolAddress('');setSchoolPhone('');setSchoolEmail('');setMessage('Escola cadastrada.');await load();}
     setSaving(false);
   }
   async function addClass(event:FormEvent<HTMLFormElement>){
@@ -69,7 +69,8 @@ export default function SettingsPage(){
     {loading?<section className="students-list-panel"><div className="students-empty">Carregando configurações…</div></section>:<>
       <section className="student-form"><div className="student-form-heading"><div><span className="students-eyebrow">DADOS INSTITUCIONAIS</span><h2>Unidade escolar</h2></div></div>
         {schools.length>0&&<div className="student-field" style={{maxWidth:520,marginBottom:18}}>Escola selecionada<select value={schoolId} onChange={event=>setSchoolId(event.target.value)}>{schools.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div>}
-        <form onSubmit={addSchool}><div className="student-form-grid"><label className="student-field">Nome da escola *<input value={schoolName} onChange={event=>setSchoolName(event.target.value)} required placeholder="Nome da unidade escolar"/></label><label className="student-field">Código da escola<input value={schoolCode} onChange={event=>setSchoolCode(event.target.value)} placeholder="Código CIE / INEP"/></label><label className="student-field student-field-wide">Endereço<input value={schoolAddress} onChange={event=>setSchoolAddress(event.target.value)} placeholder="Endereço institucional"/></label></div><div className="student-form-actions"><button className="students-primary-button" type="submit" disabled={saving}>{saving?'Salvando…':'Cadastrar escola'}</button></div></form>
+        <div className="school-logo-upload"><div><strong>Logotipo institucional</strong><p>PNG, JPG ou WEBP · até 5 MB</p>{logoUrl&&<img src={logoUrl} alt="Logotipo da escola" className="school-logo-preview"/>}</div><label className="students-secondary-button">{logoBusy?'Enviando…':'Enviar logotipo'}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadLogo} disabled={logoBusy||!schoolId} hidden/></label></div>
+        <form onSubmit={addSchool}><div className="student-form-grid"><label className="student-field">Nome da escola *<input value={schoolName} onChange={event=>setSchoolName(event.target.value)} required placeholder="Nome da unidade escolar"/></label><label className="student-field">Código da escola<input value={schoolCode} onChange={event=>setSchoolCode(event.target.value)} placeholder="Código CIE / INEP"/></label><label className="student-field student-field-wide">Endereço<input value={schoolAddress} onChange={event=>setSchoolAddress(event.target.value)} placeholder="Endereço institucional"/></label><label className="student-field">Telefone<input value={schoolPhone} onChange={event=>setSchoolPhone(event.target.value)} placeholder="Telefone institucional"/></label><label className="student-field">E-mail<input type="email" value={schoolEmail} onChange={event=>setSchoolEmail(event.target.value)} placeholder="E-mail institucional"/></label></div><div className="student-form-actions"><button className="students-primary-button" type="submit" disabled={saving}>{saving?'Salvando…':'Cadastrar escola'}</button></div></form>
       </section>
       <section className="student-form"><div className="student-form-heading"><div><span className="students-eyebrow">ORGANIZAÇÃO ESCOLAR</span><h2>Turmas</h2></div><span className="student-form-note">{classes.length} turma(s)</span></div>
         <form onSubmit={addClass}><div className="student-form-grid"><label className="student-field">Nome da turma *<input value={className} onChange={event=>setClassName(event.target.value)} required placeholder="Ex.: 7º A"/></label><label className="student-field">Ano / Série<input value={grade} onChange={event=>setGrade(event.target.value)} placeholder="Ex.: 7º ano"/></label><label className="student-field">Período<select value={shift} onChange={event=>setShift(event.target.value)}><option>Manhã</option><option>Tarde</option><option>Noite</option><option>Integral</option></select></label></div><div className="student-form-actions"><button className="students-primary-button" type="submit" disabled={saving}>Cadastrar turma</button></div></form>

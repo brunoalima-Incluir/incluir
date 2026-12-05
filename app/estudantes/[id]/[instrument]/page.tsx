@@ -89,6 +89,53 @@ const instruments: Record<string, Instrument> = {
       ]}
     ],
     note:'O PEI deve ser elaborado pelo professor regente ou do componente curricular, com apoio do professor especializado. O INCLUir organiza a colaboração e o acompanhamento, sem substituir a responsabilidade do docente.'
+  },
+  'relatorio-circunstanciado': {
+    title:'Relatório Circunstanciado', subtitle:'Registro descritivo do percurso escolar, da participação, das aprendizagens, dos apoios e dos encaminhamentos realizados.',
+    table:'circumstantial_reports', statusKey:'status',
+    statuses:[{value:'em_elaboracao',label:'Em elaboração'},{value:'em_revisao',label:'Em revisão'},{value:'concluido',label:'Concluído'}],
+    sections:[
+      {title:'1. Identificação do período e contexto',description:'Delimite o período a que se refere o relatório e descreva os contextos considerados.',fields:[
+        {key:'reporting_period',label:'Período de referência',placeholder:'Ex.: 1º bimestre de 2027'},
+        {key:'context_and_participation',label:'Contexto escolar e participação',placeholder:'Descreva a participação do estudante nos diferentes espaços, propostas e atividades.'}
+      ]},
+      {title:'2. Aprendizagens e potencialidades',description:'Registre evidências observadas, considerando as oportunidades de acesso e participação.',fields:[
+        {key:'learning_and_development',label:'Aprendizagens e desenvolvimento no período',placeholder:'Registre aprendizagens, habilidades desenvolvidas e evidências concretas.'},
+        {key:'strengths_and_interests',label:'Potencialidades, interesses e formas de expressão',placeholder:'Descreva interesses, iniciativas, conhecimentos e formas de participação.'}
+      ]},
+      {title:'3. Barreiras, apoios e estratégias',description:'Relacione as barreiras do contexto aos apoios e às estratégias utilizados.',fields:[
+        {key:'barriers_and_supports',label:'Barreiras identificadas e apoios necessários',placeholder:'Descreva barreiras observadas e apoios para acesso, participação e aprendizagem.'},
+        {key:'strategies_and_results',label:'Estratégias realizadas e resultados observados',placeholder:'Registre intervenções, recursos, acessibilizações e seus efeitos observados.'},
+        {key:'family_and_school_participation',label:'Articulação com família e equipe escolar',placeholder:'Registre reuniões, escutas, planejamentos e ações compartilhadas efetivamente realizadas.'}
+      ]},
+      {title:'4. Síntese e recomendações',description:'Apresente uma síntese pedagógica fundamentada nos registros do período.',fields:[
+        {key:'conclusions_and_recommendations',label:'Considerações finais e recomendações',placeholder:'Indique continuidade dos apoios, ajustes necessários e aspectos a acompanhar.'}
+      ]}
+    ],
+    note:'Relatório pedagógico baseado em registros e evidências do período. Não substitui documentos clínicos nem deve incluir informações presumidas.'
+  },
+  encaminhamento: {
+    title:'Encaminhamento', subtitle:'Registro pedagógico de encaminhamentos, articulações e providências solicitadas.',
+    table:'referral_records', statusKey:'status',
+    statuses:[{value:'em_elaboracao',label:'Em elaboração'},{value:'encaminhado',label:'Encaminhado'},{value:'aguardando_retorno',label:'Aguardando retorno'},{value:'respondido',label:'Respondido'},{value:'concluido',label:'Concluído'}],
+    sections:[
+      {title:'1. Identificação do encaminhamento',description:'Identifique a data, o destino e a finalidade do encaminhamento.',fields:[
+        {key:'referral_date',label:'Data do encaminhamento',placeholder:'',type:'date'},
+        {key:'destination',label:'Destinatário / serviço / setor',placeholder:'Informe a quem se destina o encaminhamento.'},
+        {key:'purpose',label:'Finalidade do encaminhamento',placeholder:'Descreva objetivamente o motivo e o que se pretende articular.'}
+      ]},
+      {title:'2. Contextualização pedagógica',description:'Apresente informações necessárias e relacionadas ao contexto escolar.',fields:[
+        {key:'pedagogical_context',label:'Contexto pedagógico',placeholder:'Descreva situações escolares relevantes para a finalidade do encaminhamento.'},
+        {key:'relevant_observations',label:'Observações e registros relevantes',placeholder:'Inclua fatos observados, período e contextos. Evite hipóteses ou conclusões clínicas.'},
+        {key:'actions_already_taken',label:'Ações e apoios já realizados pela escola',placeholder:'Registre estratégias, recursos, diálogo com equipe e família que foram efetivamente realizados.'}
+      ]},
+      {title:'3. Solicitação e acompanhamento',description:'Registre o que está sendo solicitado e como será acompanhado.',fields:[
+        {key:'requested_providences',label:'Providências / articulações solicitadas',placeholder:'Especifique a orientação, avaliação institucional ou articulação solicitada.'},
+        {key:'family_awareness',label:'Ciência e participação da família',placeholder:'Registre a ciência e a participação da família, quando ocorrerem.'},
+        {key:'follow_up_and_return',label:'Acompanhamento e devolutiva',placeholder:'Registre prazo, retorno recebido e próximos passos, quando houver.'}
+      ]}
+    ],
+    note:'O encaminhamento registra uma demanda de articulação. Não equivale a diagnóstico, não determina conduta de outro serviço e deve respeitar os fluxos institucionais.'
   }
 };
 

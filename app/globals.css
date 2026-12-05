@@ -115,3 +115,17 @@
 .students-safety-note strong{color:#6e5319}
 .students-footer{max-width:1200px;margin:26px auto 0;padding:17px 0;border-top:1px solid #e2e8ef;display:flex;justify-content:space-between;color:#98a3b1;font-size:10px}
 @media(max-width:700px){.students-page{padding:18px 14px}.students-topbar{margin-bottom:30px}.students-heading{align-items:flex-start;flex-direction:column}.students-heading h1{font-size:28px}.students-summary{gap:8px}.students-summary>div{padding:13px 11px}.students-summary-label{font-size:9px}.students-summary strong{font-size:20px}.student-form,.students-list-panel{padding:16px}.student-form-grid{grid-template-columns:1fr}.student-field-wide{grid-column:auto}.student-form-heading,.students-list-heading{align-items:flex-start;flex-direction:column}.students-search{max-width:none}.students-footer{flex-direction:column;gap:8px}}
+
+
+.student-name-link{display:flex;flex-direction:column;gap:4px;text-decoration:none}.student-name-link strong{color:#263e55}.student-name-link span{font-size:9px;color:#8a9aab}.student-name-link:hover strong{color:#2d6b79}
+.student-upload-row{display:flex;align-items:end;gap:12px;margin:12px 0 6px}.student-upload-row>.student-field{flex:1;max-width:360px}
+.student-upload-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;position:relative;overflow:hidden}
+.student-upload-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.student-upload-hint{font-size:10px;color:#8a98a6;margin:10px 0 16px}
+.student-documents-list{display:flex;flex-direction:column}
+.student-document-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid #edf1f4}
+.student-document-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;background:#edf3f5;color:#497a7b;font-size:18px}
+.student-document-info{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.student-document-info strong{font-size:11px;color:#344c62;overflow-wrap:anywhere}.student-document-info span{font-size:9px;color:#8a98a6}
+.student-document-action,.student-document-delete{border:1px solid #dce4eb;border-radius:7px;background:#fff;padding:7px 10px;font:700 10px 'DM Sans',sans-serif;color:#405970;cursor:pointer}
+.student-document-action:hover{background:#eef5f5}.student-document-delete{color:#9b5656}.student-document-delete:hover{background:#fff1ef}
+@media(max-width:600px){.student-upload-row{align-items:stretch;flex-direction:column}.student-upload-row>.student-field{max-width:none}.student-upload-button{width:100%}.student-document-row{gap:7px}.student-document-action,.student-document-delete{padding:7px}}

@@ -1,0 +1,154 @@
+'use client';
+
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
+
+type Student = { id: string; full_name: string; grade: string | null; registration_code: string | null };
+type FormData = {
+  interview_date: string;
+  participants: string;
+  family_context: string;
+  development_history: string;
+  health_information: string;
+  communication_interaction: string;
+  autonomy_daily_living: string;
+  interests_preferences: string;
+  school_history: string;
+  family_expectations: string;
+  other_information: string;
+};
+const emptyForm: FormData = {
+  interview_date: '', participants: '', family_context: '', development_history: '',
+  health_information: '', communication_interaction: '', autonomy_daily_living: '',
+  interests_preferences: '', school_history: '', family_expectations: '', other_information: '',
+};
+const sections: { title: string; description: string; fields: { key: keyof FormData; label: string; placeholder: string }[] }[] = [
+  { title: '1. Contexto familiar e responsáveis', description: 'Registre somente as informações compartilhadas pela família ou responsáveis.', fields: [
+    { key: 'participants', label: 'Participantes da entrevista', placeholder: 'Quem participou da conversa e qual o vínculo com o estudante?' },
+    { key: 'family_context', label: 'Contexto familiar e rede de apoio', placeholder: 'Informações que a família considera importantes sobre a rotina, os responsáveis e a rede de apoio.' },
+  ]},
+  { title: '2. História do desenvolvimento', description: 'Registre relatos relevantes, sem fazer interpretações clínicas ou diagnósticos.', fields: [
+    { key: 'development_history', label: 'Informações sobre o desenvolvimento', placeholder: 'Relatos da família sobre o desenvolvimento e experiências significativas, conforme informado.' },
+    { key: 'health_information', label: 'Informações de saúde relevantes ao contexto escolar (opcional)', placeholder: 'Registre apenas o que a família desejar compartilhar e que tenha relação com os apoios na escola.' },
+  ]},
+  { title: '3. Comunicação, interação e autonomia', description: 'Considere os contextos e as formas de participação do estudante.', fields: [
+    { key: 'communication_interaction', label: 'Comunicação e interação', placeholder: 'Como o estudante costuma se comunicar, expressar escolhas e interagir nos diferentes ambientes?' },
+    { key: 'autonomy_daily_living', label: 'Autonomia e vida diária', placeholder: 'Quais atividades realiza com autonomia? Em quais situações necessita de apoio?' },
+  ]},
+  { title: '4. Interesses, rotina e trajetória escolar', description: 'Valorize preferências, potencialidades e experiências.', fields: [
+    { key: 'interests_preferences', label: 'Interesses, preferências e atividades significativas', placeholder: 'Brincadeiras, assuntos, recursos, atividades e temas de interesse.' },
+    { key: 'school_history', label: 'Trajetória e rotina escolar', placeholder: 'Experiências escolares anteriores, rotina, transições e situações relatadas pela família.' },
+  ]},
+  { title: '5. Expectativas e informações complementares', description: 'Registre as expectativas da família e os pontos que precisam ser acompanhados.', fields: [
+    { key: 'family_expectations', label: 'Expectativas da família', placeholder: 'O que a família espera da escola e quais avanços considera importantes?' },
+    { key: 'other_information', label: 'Outras informações relevantes', placeholder: 'Registre outros aspectos compartilhados que possam contribuir para o planejamento dos apoios.' },
+  ]},
+];
+
+export default function AnamnesisPage() {
+  const params = useParams<{ id: string }>();
+  const studentId = params.id;
+  const [student, setStudent] = useState<Student | null>(null);
+  const [form, setForm] = useState<FormData>(emptyForm);
+  const [status, setStatus] = useState<'em_preenchimento' | 'concluida'>('em_preenchimento');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    const supabase = createClient();
+    const { data: studentData, error: studentError } = await supabase
+      .from('students').select('id, full_name, grade, registration_code').eq('id', studentId).maybeSingle();
+    if (studentError || !studentData) {
+      setStudent(null);
+      setError('Não foi possível localizar este estudante ou você não tem permissão para acessá-lo.');
+      setLoading(false);
+      return;
+    }
+    setStudent(studentData as Student);
+    const { data: record, error: recordError } = await supabase
+      .from('anamnesis_records').select('*').eq('student_id', studentId).maybeSingle();
+    if (recordError) {
+      setError('Não foi possível carregar a anamnese.');
+    } else if (record) {
+      const nextForm = { ...emptyForm };
+      (Object.keys(nextForm) as (keyof FormData)[]).forEach((key) => {
+        nextForm[key] = record[key] ?? '';
+      });
+      setForm(nextForm);
+      setStatus(record.status);
+    }
+    setLoading(false);
+  }, [studentId]);
+
+  useEffect(() => { void loadData(); }, [loadData]);
+
+  function updateField(key: keyof FormData, value: string) {
+    setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  async function handleSave(event: FormEvent<HTMLFormElement>, nextStatus: 'em_preenchimento' | 'concluida') {
+    event.preventDefault();
+    setSaving(true);
+    setError('');
+    setMessage('');
+    const supabase = createClient();
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user || !student) {
+      setError('Sua sessão não foi identificada. Entre novamente para salvar.');
+      setSaving(false);
+      return;
+    }
+    const { error: saveError } = await supabase.from('anamnesis_records').upsert({
+      owner_id: authData.user.id,
+      student_id: student.id,
+      ...form,
+      interview_date: form.interview_date || null,
+      status: nextStatus,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'student_id' });
+    if (saveError) {
+      setError('Não foi possível salvar a anamnese. Confira os dados e tente novamente.');
+      setSaving(false);
+      return;
+    }
+    setStatus(nextStatus);
+    setMessage(nextStatus === 'concluida' ? 'Anamnese marcada como concluída.' : 'Rascunho salvo com sucesso.');
+    setSaving(false);
+  }
+
+  return (
+    <main className="students-page">
+      <header className="students-topbar">
+        <Link href={`/estudantes/${studentId}`} className="students-back">← Cadastro do estudante</Link>
+        <span className="students-brand"><span className="students-brand-symbol" /> INCLUir</span>
+      </header>
+      {loading ? <section className="students-list-panel"><div className="students-empty">Carregando anamnese…</div></section> : student ? <>
+        <section className="students-heading">
+          <div><span className="students-eyebrow">ACOMPANHAMENTO INDIVIDUAL</span><h1>Anamnese</h1><p>{student.full_name} · {student.grade || 'Ano/série não informado'} · RA: {student.registration_code || 'Não informado'}</p></div>
+          <span className={`student-status ${status === 'concluida' ? 'student-status-elegivel' : 'student-status-em_investigacao'}`}>{status === 'concluida' ? 'Concluída' : 'Em preenchimento'}</span>
+        </section>
+        <div className="anamnesis-intro"><strong>Registro de informações compartilhadas pela família</strong><p>A anamnese reúne relatos e informações para compreender o contexto do estudante e planejar apoios. Não é instrumento de diagnóstico. Preencha apenas o que foi informado; deixe em branco o que não foi perguntado ou não se aplica.</p></div>
+        <form className="anamnesis-form" onSubmit={(event) => void handleSave(event, 'em_preenchimento')}>
+          <section className="anamnesis-meta">
+            <label className="student-field">Data da entrevista<input type="date" value={form.interview_date} onChange={(event) => updateField('interview_date', event.target.value)} /></label>
+          </section>
+          {sections.map((section) => <section className="anamnesis-section" key={section.title}>
+            <div className="anamnesis-section-heading"><h2>{section.title}</h2><p>{section.description}</p></div>
+            <div className="anamnesis-fields">{section.fields.map((field) => <label className="student-field" key={field.key}>{field.label}<textarea rows={4} value={form[field.key]} onChange={(event) => updateField(field.key, event.target.value)} placeholder={field.placeholder} /></label>)}</div>
+          </section>)}
+          <div className="anamnesis-actions"><button className="students-secondary-button" type="submit" disabled={saving}>{saving ? 'Salvando…' : 'Salvar rascunho'}</button><button className="students-primary-button" type="button" disabled={saving} onClick={(event) => { const formElement = event.currentTarget.form; if (formElement) void handleSave({ preventDefault: () => undefined } as FormEvent<HTMLFormElement>, 'concluida'); }}>{saving ? 'Salvando…' : 'Marcar como concluída'}</button></div>
+        </form>
+      </> : <section className="students-list-panel"><div className="students-empty"><strong>Estudante não encontrado</strong><Link href="/estudantes" className="students-back">Voltar à lista</Link></div></section>}
+      {error && <p className="students-alert students-alert-error" role="alert">{error}</p>}
+      {message && <p className="students-alert students-alert-success" role="status">{message}</p>}
+      <p className="students-safety-note"><strong>Confidencialidade:</strong> registre somente informações necessárias ao planejamento educacional, respeitando a finalidade pedagógica e o acesso restrito ao cadastro.</p>
+      <footer className="students-footer">INCLUir · Gestão da Educação Especial <span>Desenvolvimento em etapas · 2026</span></footer>
+    </main>
+  );
+}

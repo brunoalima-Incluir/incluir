@@ -259,3 +259,37 @@
   .print-school-logo{display:block!important;max-width:90px!important;max-height:58px!important;object-fit:contain!important}
   .print-document-header span{display:block!important;font-size:8.5pt!important;margin-top:2px!important;color:#435568!important}
 }
+
+/* Sala de recursos inclusiva: refinamento da tela de acesso */
+.login-story{background:linear-gradient(145deg,#102d4a 0%,#1c4666 58%,#285a70 100%)}
+.login-story:before{border-color:rgba(230,192,108,.22)}
+.learning-illustration{width:min(100%,590px);max-height:390px;margin:5px auto 0;filter:drop-shadow(0 22px 26px #071d2d38)}
+.story-copy{margin-top:clamp(30px,5vh,54px)}
+.story-copy h1{max-width:570px}
+.login-access{background:linear-gradient(160deg,#fffefa 0%,#f5f7f4 100%)}
+.access-content{background:#fff;border:1px solid #e8ece8;border-radius:20px;padding:clamp(26px,4vw,42px);box-shadow:0 18px 55px rgba(25,54,73,.08)}
+.access-heading p{margin-bottom:28px}
+.access-topline{margin-bottom:18px}
+.access-assistance{background:#f3f6f2}
+@media(max-width:900px){
+  .login-page{grid-template-columns:1fr}
+  .login-story{min-height:600px;padding:30px 24px}
+  .login-story-inner{min-height:540px}
+  .story-copy{margin-top:38px}
+  .learning-illustration{max-width:520px;max-height:310px}
+  .login-access{min-height:auto;padding:24px}
+  .access-content{margin:30px auto;width:min(100%,520px)}
+  .access-footer{width:min(100%,520px);margin:0 auto}
+}
+@media(max-width:560px){
+  .login-story{min-height:540px;padding:24px 18px}
+  .login-story-inner{min-height:490px}
+  .story-copy h1{font-size:30px;letter-spacing:-1px}
+  .story-copy p{font-size:12px}
+  .learning-illustration{width:112%;max-width:none;margin-left:-6%;max-height:255px}
+  .story-values{gap:8px;font-size:10px}
+  .story-foot{font-size:8px}
+  .login-access{padding:18px}
+  .access-topline{font-size:8px}
+  .access-content{padding:24px 20px}
+}

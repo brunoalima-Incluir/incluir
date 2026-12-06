@@ -212,7 +212,7 @@ export default function StudentInstrumentPage() {
     setRecordId(result.data.id);setMessage('Registro salvo com sucesso.');setSaving(false);
   }
 
-  function printDocument(){window.print();}
+  function printDocument(){if(!schoolBrand?.logoUrl){setError('Para emitir este documento com o padrão institucional, carregue o logotipo em Configurações → Dados Institucionais.');return;}setError('');window.print();}
 
   if(!instrument)return <main className="students-page"><section className="students-list-panel"><h1>Módulo não encontrado</h1><Link href="/estudantes">Voltar</Link></section></main>;
 

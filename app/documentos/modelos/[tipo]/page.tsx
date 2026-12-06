@@ -110,7 +110,7 @@ export default function DocumentTemplatePage() {
     setStudentId(id);
     const selected = students.find(item => item.id === id);
     if(selected) update('student', selected.full_name + (selected.grade ? ' – ' + selected.grade : ''));
-    if(!selected?.class_id) return;
+    if(!selected?.class_id) { if(id) { setSchool(null); setLogoUrl(''); } return; }
     const {data:classRow} = await supabase.from('classes').select('school_id').eq('id', selected.class_id).maybeSingle();
     if(!classRow?.school_id) return;
     const {data:schoolRow} = await supabase.from('schools').select('id,name,code,address,phone,email,logo_path').eq('id', classRow.school_id).maybeSingle();

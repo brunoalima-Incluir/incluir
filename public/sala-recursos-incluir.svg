@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">Sala de recursos multifuncionais INCLUir</title><desc id="desc">Ilustração acolhedora de uma sala de recursos com duas crianças usando tablet com comunicação alternativa e tecnologia assistiva, acompanhadas por uma educadora.</desc>
+<defs>
+ <linearGradient id="wall" x2="1" y2="1"><stop stop-color="#f8f4e9"/><stop offset="1" stop-color="#d8e9e2"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#d9c39d"/><stop offset="1" stop-color="#b68f60"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#c5e4e2"/><stop offset="1" stop-color="#f3fbf4"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+ </defs>
+ <rect x="20" y="18" width="1160" height="724" rx="38" fill="#102e43" opacity=".18" filter="url(#shadow)"/>
+ <rect x="30" y="22" width="1140" height="700" rx="34" fill="url(#wall)"/>
+ <path d="M30 520H1170V688Q1170 722 1136 722H64Q30 722 30 688Z" fill="url(#floor)"/>
+ <rect x="80" y="72" width="310" height="300" rx="18" fill="#a9c9c2"/>
+ <rect x="96" y="88" width="278" height="268" rx="10" fill="url(#glass)"/>
+ <path d="M235 88V356M96 220H374" stroke="#fff" stroke-width="13"/>
+ <path d="M112 326q52-92 103-24 50-81 142 8" fill="none" stroke="#82aa91" stroke-width="13" stroke-linecap="round"/>
+ <circle cx="143" cy="128" r="24" fill="#f4d58c"/><path d="M143 91v-16m0 106v-16m-37-37H90m106 0h-16" stroke="#e3b85f" stroke-width="7" stroke-linecap="round"/>
+ <rect x="440" y="76" width="335" height="130" rx="22" fill="#fffdf7"/>
+ <text x="607" y="128" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-weight="700" fill="#24465e">CADA JEITO DE APRENDER</text>
+ <text x="607" y="169" text-anchor="middle" font-family="Arial,sans-serif" font-size="29" font-weight="700" fill="#24465e">TEM SEU VALOR.</text>
+ <path d="M545 187h124" stroke="#e4bd68" stroke-width="8" stroke-linecap="round"/>
+ <rect x="836" y="76" width="270" height="292" rx="20" fill="#fffdf7"/>
+ <rect x="860" y="100" width="222" height="48" rx="12" fill="#234a67"/>
+ <text x="971" y="131" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#fff">TECNOLOGIA ASSISTIVA</text>
+ <g font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle">
+ <rect x="862" y="170" width="62" height="62" rx="14" fill="#e9c36f"/><circle cx="893" cy="195" r="11" fill="#fff"/><path d="M879 215q14-19 28 0" fill="none" stroke="#fff" stroke-width="5"/><text x="893" y="253" fill="#405a6a">EU</text>
+ <rect x="940" y="170" width="62" height="62" rx="14" fill="#83aa9c"/><path d="M953 200l12 12 25-29" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><text x="971" y="253" fill="#405a6a">SIM</text>
+ <rect x="1018" y="170" width="62" height="62" rx="14" fill="#8ea9c2"/><path d="M1032 192h34m-34 14h34" stroke="#fff" stroke-width="6" stroke-linecap="round"/><text x="1049" y="253" fill="#405a6a">MAIS</text>
+ </g>
+ <text x="971" y="306" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#607783">Comunicação • autonomia</text>
+ <text x="971" y="332" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#607783">• participação</text>
+ <!-- mesa acessível -->
+ <ellipse cx="590" cy="585" rx="430" ry="42" fill="#785a3c" opacity=".2"/>
+ <path d="M160 480H1018L958 552H220Z" fill="#d5a85f"/><path d="M245 550v130m680-130v130" stroke="#9c7446" stroke-width="25" stroke-linecap="round"/>
+ <!-- criança à esquerda -->
+ <path d="M245 450q-14-90 66-110 79-14 102 75l-8 66H250Z" fill="#47332d"/>
+ <ellipse cx="330" cy="398" rx="59" ry="68" fill="#bd805e"/>
+ <path d="M274 386q14-82 107-54 26 13 30 52-38-27-74-19-34 9-63 21" fill="#3d2b27"/>
+ <circle cx="310" cy="405" r="5" fill="#263d50"/><circle cx="350" cy="405" r="5" fill="#263d50"/><path d="M316 431q17 14 33 0" fill="none" stroke="#8d5549" stroke-width="4" stroke-linecap="round"/>
+ <path d="M245 475q78-57 159 0l45 92H212Z" fill="#e3bd69"/>
+ <path d="M270 491l72 44 78-38" fill="none" stroke="#bd805e" stroke-width="22" stroke-linecap="round"/>
+ <!-- tablet AAC -->
+ <rect x="370" y="422" width="205" height="128" rx="18" fill="#1c405b" transform="rotate(-5 370 422)"/>
+ <rect x="384" y="434" width="177" height="101" rx="10" fill="#eef5f1" transform="rotate(-5 384 434)"/>
+ <g transform="rotate(-5 470 484)"><rect x="401" y="450" width="34" height="30" rx="7" fill="#e8bd68"/><circle cx="418" cy="465" r="8" fill="#fff"/><rect x="444" y="450" width="34" height="30" rx="7" fill="#7eaa9b"/><path d="M452 465h18" stroke="#fff" stroke-width="4"/><rect x="487" y="450" width="34" height="30" rx="7" fill="#8ea9c2"/><path d="M495 460h18m-18 9h18" stroke="#fff" stroke-width="3"/><rect x="401" y="490" width="34" height="30" rx="7" fill="#d58d78"/><circle cx="418" cy="505" r="8" fill="#fff"/><rect x="444" y="490" width="34" height="30" rx="7" fill="#8ea9c2"/><path d="M452 505h18" stroke="#fff" stroke-width="4"/><rect x="487" y="490" width="34" height="30" rx="7" fill="#e8bd68"/><circle cx="504" cy="505" r="8" fill="#fff"/></g>
+ <!-- educadora -->
+ <path d="M570 390q-4-78 70-91 73 1 82 86l-7 58H570Z" fill="#4a342e"/>
+ <ellipse cx="641" cy="375" rx="57" ry="66" fill="#d6a080"/>
+ <path d="M587 364q13-75 91-52 25 14 31 48-34-23-62-19-35 2-60 23" fill="#49332c"/>
+ <circle cx="621" cy="380" r="4" fill="#263d50"/><circle cx="657" cy="380" r="4" fill="#263d50"/><path d="M624 405q17 13 33 0" fill="none" stroke="#965e52" stroke-width="4" stroke-linecap="round"/>
+ <path d="M566 455q76-54 151 0l50 112H535Z" fill="#7da99a"/>
+ <path d="M585 472l-68 43m171-42 72 41" stroke="#d6a080" stroke-width="22" stroke-linecap="round"/>
+ <!-- criança à direita -->
+ <path d="M805 448q-10-78 61-98 72-9 91 68l-4 57H810Z" fill="#282d35"/>
+ <ellipse cx="873" cy="404" rx="56" ry="64" fill="#8f5d46"/>
+ <path d="M819 391q13-75 86-51 26 15 30 48-39-27-67-17-27 7-49 20" fill="#27272b"/>
+ <circle cx="856" cy="410" r="4" fill="#202e3a"/><circle cx="889" cy="410" r="4" fill="#202e3a"/><path d="M858 434q14 12 28 0" fill="none" stroke="#633d35" stroke-width="4" stroke-linecap="round"/>
+ <path d="M795 474q80-55 159 0l47 93H768Z" fill="#8ba7c2"/>
+ <path d="M820 491l-44 42m146-41 50 42" stroke="#8f5d46" stroke-width="20" stroke-linecap="round"/>
+ <!-- material acessível -->
+ <rect x="1004" y="440" width="82" height="100" rx="12" fill="#fff9ec"/><path d="M1021 463h48m-48 18h38m-38 18h45" stroke="#7ca496" stroke-width="7" stroke-linecap="round"/><circle cx="1045" cy="520" r="8" fill="#e7bd68"/>
+ <circle cx="115" cy="442" r="25" fill="#e6bd69"/><path d="M103 442h24m-12-12v24" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -7,62 +7,119 @@ import { createClient } from '@/lib/supabase/client';
 import DocumentSigners from '@/components/DocumentSigners';
 
 type SchoolBrand = { name: string; code: string | null; address: string | null; phone: string | null; email: string | null; logoUrl: string | null };
-type Field = { key: string; label: string; placeholder: string; type?: 'date' | 'text' | 'select'; options?: string[]; required?: boolean };
+type Field = { key: string; label: string; placeholder: string; type?: 'date' | 'text' | 'select' | 'multi'; options?: string[]; required?: boolean };
 type Section = { title: string; description: string; fields: Field[] };
-type Instrument = { title: string; subtitle: string; table: 'case_studies' | 'paee_records' | 'pei_records' | 'circumstantial_reports' | 'referral_records'; statusKey: string; statuses: { value: string; label: string }[]; sections: Section[]; note: string };
+type Instrument = { title: string; subtitle: string; table: 'case_studies' | 'paee_records' | 'pei_records' | 'circumstantial_reports' | 'referral_records'; statusKey: string; statuses: { value: string; label: string }[]; sections: Section[]; note: string; official?: boolean };
 
 const instruments: Record<string, Instrument> = {
   'estudo-de-caso': {
-    title: 'Estudo de Caso', subtitle: 'Compreensão do contexto, das potencialidades, das barreiras e dos apoios necessários.',
-    table: 'case_studies', statusKey: 'status',
+    title: 'ANEXO II – ESTUDO DE CASO', subtitle: 'Instrumento oficial de levantamento das informações gerais, do nível de apoio e das informações coletadas sobre o estudante, a escola, a família e pelo Professor Especializado.',
+    table: 'case_studies', statusKey: 'status', official: true,
     statuses: [{value:'em_andamento',label:'Em andamento'},{value:'aguardando_informacoes',label:'Aguardando informações'},{value:'concluido',label:'Concluído'}],
     sections: [
-      {title:'1. Potencialidades e participação',description:'Registre observações pedagógicas contextualizadas, sem pressupor informações não observadas.',fields:[
-        {key:'strengths',label:'Potencialidades, interesses e formas de participação',placeholder:'O que o estudante demonstra, prefere, realiza e utiliza como apoio?'},
-        {key:'learning_and_participation',label:'Aprendizagem e participação nos diferentes contextos',placeholder:'Descreva situações observadas na sala comum, AEE e demais ambientes.'},
-        {key:'communication_and_interaction',label:'Comunicação e interação',placeholder:'Selecione a forma predominante.',type:'select',options:['Comunicação oral','Gestos e expressões corporais','Expressões faciais e apontar','Comunicação alternativa e aumentativa (CAA)','Combina diferentes formas de comunicação','Comunicação ainda não identificada','Outra forma / requer observação']},
-        {key:'family_and_student_voice',label:'Escuta do estudante e da família',placeholder:'Registre o que foi efetivamente compartilhado.'}
+      {title:'I - Das informações gerais do estudante',description:'Dados pessoais, escolares, familiares e de contato. Os dados já cadastrados são sugeridos quando disponíveis e podem ser complementados.',fields:[
+        {key:'student_name',label:'Nome do estudante',placeholder:'Nome completo'},
+        {key:'birth_date',label:'Data de nascimento',placeholder:'',type:'date'},
+        {key:'age',label:'Idade',placeholder:'Idade na data do estudo'},
+        {key:'school_name',label:'Escola',placeholder:'Unidade escolar'},
+        {key:'grade',label:'Ano/série',placeholder:'Ano/série'},
+        {key:'shift',label:'Turno',placeholder:'Manhã, tarde, noite ou integral'},
+        {key:'home_address',label:'Endereço residencial',placeholder:'Endereço informado pela família'},
+        {key:'responsibles',label:'Responsáveis',placeholder:'Nome(s) do(s) responsável(is)'},
+        {key:'family_phone',label:'Telefone para contato',placeholder:'Telefone(s) de contato'},
+        {key:'emergency_contact',label:'Em caso de emergência, a quem contatar? (nome / telefone / WhatsApp / outros)',placeholder:'Nome e meios de contato'},
+        {key:'eligible_services',label:'Estudante elegível aos serviços da Educação Especial',placeholder:'Selecione a(s) condição(ões) registrada(s) nos documentos escolares',type:'multi',options:['Deficiência Intelectual','Deficiência Visual','Deficiência Física','Deficiência Auditiva','Surdocegueira','Deficiência Múltipla','Altas Habilidades/Superdotação','Transtorno do Espectro Autista – TEA','Outros']},
+        {key:'eligible_other',label:'Outros – especificar',placeholder:'Especifique, se necessário'}
       ]},
-      {title:'2. Identificação de barreiras',description:'Considere as barreiras presentes no ambiente e nas práticas, não como características fixas do estudante.',fields:[
-        {key:'accessibility_barriers',label:'Barreiras de acessibilidade e comunicação',placeholder:'Selecione a situação observada.',type:'select',options:['Não foram identificadas até o momento','Comunicação e acesso à informação','Acessibilidade arquitetônica e mobilidade','Acesso a materiais e recursos','Acesso a tecnologias e equipamentos','Mais de uma barreira identificada','Necessita de observação complementar']},
-        {key:'curricular_barriers',label:'Barreiras curriculares e pedagógicas',placeholder:'Situações em que propostas, materiais, tempos ou avaliações dificultam o acesso e a participação.'},
-        {key:'environmental_barriers',label:'Barreiras atitudinais e do ambiente',placeholder:'Aspectos do ambiente, organização, interações e atitudes que interferem na participação.'}
+      {title:'II - Identificação do nível de apoio',description:'Selecione o nível indicado nos registros e observações pedagógicas. A indicação deve estar fundamentada no estudo do contexto e não ser presumida a partir de diagnóstico.',fields:[
+        {key:'support_level',label:'Nível de Apoio',placeholder:'Selecione',type:'select',options:['Nível de Apoio 1','Nível de Apoio 2','Nível de Apoio 3']},
+        {key:'support_level_observations',label:'Observações / justificativa pedagógica do nível de apoio',placeholder:'Descreva situações concretas em que o apoio é necessário, sua frequência e os contextos em que ocorre.'}
       ]},
-      {title:'3. Apoios e acompanhamento',description:'Documente o que já foi tentado, o que funcionou e como será acompanhado.',fields:[
-        {key:'supports_and_resources',label:'Apoios, recursos e acessibilizações necessários',placeholder:'Selecione o apoio principal previsto.',type:'select',options:['A definir após observação','Materiais acessíveis e recursos visuais','Comunicação alternativa e aumentativa','Tecnologia assistiva','Adequação de materiais e atividades','Apoio à mobilidade e acessibilidade física','Mediação e apoio à organização da rotina','Combinação de diferentes apoios']},
-        {key:'strategies_already_tried',label:'Estratégias já utilizadas e resultados observados',placeholder:'Descreva estratégias e resultados sem generalizações.'},
-        {key:'monitoring_plan',label:'Encaminhamentos e plano de acompanhamento',placeholder:'Ações, responsáveis envolvidos e aspectos a observar.'},
-        {key:'observations',label:'Síntese do estudo',placeholder:'Síntese pedagógica baseada nos registros.'},
-        {key:'pending_items',label:'Informações pendentes',placeholder:'O que ainda precisa ser observado ou consultado?'}
+      {title:'III - Informações coletadas do/sobre o estudante',description:'Registre a voz do estudante e as informações observadas em diferentes situações.',fields:[
+        {key:'student_likes_school',label:'O estudante gosta da escola? Tem amigos? Tem um colega predileto?',placeholder:'Registre o que o estudante expressou e/ou o que foi observado.'},
+        {key:'student_interests',label:'Quais atividades mais gosta de fazer? Quais são mais desafiadoras? Por quê?',placeholder:'Interesses, preferências e atividades que apresentam desafios.'},
+        {key:'student_expresses_needs',label:'O estudante expressa necessidades, desejos e interesses? De que maneira?',placeholder:'Fala, gestos, expressões, CAA ou outras formas.'},
+        {key:'student_requests_help',label:'Costuma pedir ajuda aos professores? Quando e em quais situações?',placeholder:'Descreva situações e formas de solicitação de ajuda.'},
+        {key:'student_teacher_opinion',label:'Qual é a opinião do estudante sobre seus professores?',placeholder:'Registre a fala do estudante, quando disponível.'},
+        {key:'student_satisfaction_supports',label:'Está satisfeito com os apoios e recursos de que dispõe? Desejaria outros?',placeholder:'Apoios existentes, percepção do estudante e eventuais solicitações.'}
+      ]},
+      {title:'IV - Informações coletadas da/sobre a escola',description:'Considere os diferentes espaços, atividades, práticas pedagógicas e interações da unidade escolar.',fields:[
+        {key:'school_participation',label:'O estudante participa e interage nas atividades e nos espaços da escola? Se não, por quê?',placeholder:'Descreva os contextos de participação e as barreiras observadas.'},
+        {key:'teacher_perceptions',label:'O que os professores regentes ou de componentes curriculares percebem sobre interesses e expectativas do estudante?',placeholder:'Registros e contribuições dos docentes.'},
+        {key:'school_learning_profile',label:'Como os professores descrevem o desempenho escolar? Quais habilidades, potencialidades e desafios observam?',placeholder:'Descreva evidências e situações de aprendizagem.'},
+        {key:'class_social_affective',label:'Como é o envolvimento afetivo e social da turma com o estudante?',placeholder:'Interações, vínculos e participação nas propostas.'},
+        {key:'school_community_interaction',label:'Como a comunidade escolar percebe a interação do estudante com os colegas?',placeholder:'Registre informações contextualizadas.'},
+        {key:'school_barriers',label:'Quais barreiras comunicacionais, arquitetônicas, atitudinais, pedagógicas ou outras interferem na participação?',placeholder:'Identifique barreiras no ambiente, nos materiais, nas práticas e nas relações.'}
+      ]},
+      {title:'V - Informações coletadas da/sobre a família e/ou responsáveis',description:'Registre informações compartilhadas pela família, sem julgamentos e sem completar lacunas por suposição.',fields:[
+        {key:'family_school_opinion',label:'Qual é a opinião da família sobre a vida escolar do estudante?',placeholder:'Relato da família.'},
+        {key:'family_school_involvement',label:'A família participa de reuniões, comemorações e demais atividades da escola?',placeholder:'Participação relatada e observada.'},
+        {key:'family_rights_awareness',label:'A família conhece os direitos do estudante à educação inclusiva?',placeholder:'Registre o que foi compartilhado.'},
+        {key:'family_identified_skills_needs',label:'Quais habilidades, necessidades e desafios a família identifica na vida pessoal e escolar?',placeholder:'Relato da família.'},
+        {key:'family_expectations_learning',label:'Quais são as expectativas da família em relação ao desenvolvimento e à escolarização?',placeholder:'Expectativas relatadas.'},
+        {key:'family_future_expectations',label:'Quais são as expectativas em relação ao futuro profissional e à inserção no mundo do trabalho?',placeholder:'Expectativas relatadas.'},
+        {key:'family_emotional_regulation',label:'Como a família percebe as reações diante de frustração, cansaço ou mudanças na rotina? Quais estratégias utiliza?',placeholder:'Relato da família, com exemplos quando disponíveis.'},
+        {key:'family_daily_needs',label:'A família informa particularidades sobre alimentação, higiene, comunicação, habilidades sociais ou outras áreas do cotidiano?',placeholder:'Registre somente as informações compartilhadas.'},
+        {key:'clinical_followups',label:'O estudante realiza acompanhamento clínico ou terapêutico? Especifique especialidade, profissional, contato, local, horário e dias da semana.',placeholder:'Acompanhamentos informados pela família. Se não houver informação, deixe em branco.'},
+        {key:'school_may_contact_professionals',label:'A escola poderá contatar os profissionais que acompanham o estudante?',placeholder:'Selecione',type:'select',options:['Sim','Não','Não informado']},
+        {key:'school_contact_professionals_details',label:'Especificar / se não, justificar',placeholder:'Registre condições ou justificativa informada.'},
+        {key:'professional_contact_email',label:'E-mail para contato',placeholder:'E-mail informado pela família'}
+      ]},
+      {title:'VI - Informações coletadas pelo Professor Especializado da Educação Especial durante o Estudo de Caso',description:'Registre observações pedagógicas, evidências e informações coletadas. Não substitua este levantamento por diagnóstico clínico.',fields:[
+        {key:'literacy_proficiency',label:'Nível de proficiência em leitura e escrita',placeholder:'Descreva o que o estudante realiza, em quais situações e com quais apoios. Considere pré-silábico, silábico, silábico-alfabético ou alfabético, quando pertinente.'},
+        {key:'math_proficiency',label:'Conhecimentos e habilidades matemáticas',placeholder:'Registre conhecimentos observados: contagem, reconhecimento numérico, relações, operações, resolução de situações-problema e apoios utilizados.'},
+        {key:'motor_development',label:'Especificidades relacionadas ao desenvolvimento motor (coordenação fina ou ampla)',placeholder:'Descreva observações e implicações para o acesso às atividades, quando houver.'},
+        {key:'communication_profile',label:'Como o estudante se comunica? Utiliza fala, gestos, comunicação alternativa ou outra forma?',placeholder:'Descreva formas de comunicação, situações de maior facilidade/dificuldade e recursos utilizados.'},
+        {key:'accessibility_resources_needed',label:'Necessita de recursos de acessibilidade (materiais ampliados, letras maiores, contraste visual ou outros)?',placeholder:'Especifique recursos, contextos e finalidade pedagógica.'},
+        {key:'specialized_teacher_observations',label:'Síntese das observações do Professor Especializado',placeholder:'Registre potencialidades, barreiras, estratégias já utilizadas e apoios que precisam ser analisados.'}
       ]}
     ],
-    note:'O Estudo de Caso organiza informações para identificar barreiras, potencialidades e apoios. Não substitui avaliação clínica e não deve conter informações presumidas.'
+    note:'Modelo estruturado conforme o ANEXO II da Resolução SEDUC nº 129/2025. O Estudo de Caso deve ser consolidado em relatório pedagógico contextualizado e individualizado, fundamentando o PAEE.'
   },
   paee: {
-    title:'PAEE', subtitle:'Plano de Atendimento Educacional Especializado e acompanhamento dos apoios.',
-    table:'paee_records', statusKey:'status',
+    title:'ANEXO III – PLANO DE ATENDIMENTO EDUCACIONAL ESPECIALIZADO / PAEE', subtitle:'Plano organizado a partir do Estudo de Caso, com indicação dos apoios, recursos, serviços, ações pedagógicas e articulação da comunidade escolar.',
+    table:'paee_records', statusKey:'status', official:true,
     statuses:[{value:'em_elaboracao',label:'Em elaboração'},{value:'em_revisao',label:'Em revisão'},{value:'compartilhado',label:'Compartilhado'},{value:'em_acompanhamento',label:'Em acompanhamento'},{value:'concluido',label:'Concluído'}],
     sections:[
-      {title:'1. Síntese pedagógica e habilidades',description:'Utilize as informações do Estudo de Caso e os registros observados.',fields:[
-        {key:'version_label',label:'Identificação / período do PAEE',placeholder:'Ex.: PAEE – 1º semestre de 2027'},
-        {key:'academic_skills',label:'Habilidades acadêmicas',placeholder:'Leitura, escrita, matemática e outras aprendizagens observadas.'},
-        {key:'social_affective_skills',label:'Habilidades sociais e afetivas',placeholder:'Selecione a descrição que melhor representa as observações atuais.',type:'select',options:['Interage com diferentes colegas e adultos','Interage com grupo restrito de colegas','Interage principalmente com adultos','Prefere atividades individuais em alguns contextos','Interação varia conforme ambiente e proposta','Ainda não há informações suficientes']},
-        {key:'daily_living_organization',label:'Vida diária e organização',placeholder:'Selecione a condição observada na rotina escolar.',type:'select',options:['Realiza a rotina com autonomia','Realiza com apoio pontual','Necessita de apoio frequente','Necessita de apoio contínuo','Autonomia varia conforme a atividade','Ainda não há informações suficientes']},
-        {key:'communication_participation',label:'Comunicação e participação',placeholder:'Formas de comunicação e recursos que ampliam a participação.'}
+      {title:'I - Informações do estudante',description:'1. Dados pessoais e escolares. Informações sugeridas a partir do cadastro quando disponíveis.',fields:[
+        {key:'student_name',label:'Nome completo',placeholder:'Nome do estudante'},
+        {key:'birth_date',label:'Data de nascimento',placeholder:'',type:'date'},
+        {key:'sex',label:'Sexo',placeholder:'Selecione',type:'select',options:['Feminino','Masculino','Não informado']},
+        {key:'school_name',label:'Escola',placeholder:'Unidade escolar'},
+        {key:'shift',label:'Turno',placeholder:'Manhã, tarde, noite ou integral'},
+        {key:'class_name',label:'Turma',placeholder:'Turma'},
+        {key:'grade',label:'Ano de escolaridade',placeholder:'Ano/série'},
+        {key:'eligible_services',label:'Estudante elegível aos serviços da Educação Especial',placeholder:'Selecione a(s) opção(ões) registradas',type:'multi',options:['Deficiência Intelectual','Deficiência Visual','Deficiência Física','Deficiência Auditiva/Surdez','Surdocegueira','Deficiência Múltipla','Altas Habilidades/Superdotação','Transtorno do Espectro Autista – TEA']},
+        {key:'support_level',label:'Nível de Apoio',placeholder:'Selecione',type:'select',options:['Nível 1','Nível 2','Nível 3']},
+        {key:'student_observations',label:'Observações',placeholder:'Informações complementares pertinentes ao planejamento.'},
+        {key:'service_organization',label:'Organização dos atendimentos (individual ou compartilhado)',placeholder:'Informe como será organizado o atendimento.'},
+        {key:'service_days_time_period',label:'Dias da semana, horário e período de atendimento',placeholder:'Dias, horários, duração e meses de início e término.'}
       ]},
-      {title:'2. Objetivos, apoios e estratégias',description:'Defina objetivos pedagógicos possíveis de acompanhar e estratégias vinculadas às necessidades identificadas.',fields:[
-        {key:'goals',label:'Objetivos do AEE',placeholder:'Objetivos claros, observáveis e relacionados à eliminação de barreiras.'},
-        {key:'learning_objectives',label:'Aprendizagens e habilidades a desenvolver',placeholder:'Habilidades prioritárias e evidências esperadas.'},
-        {key:'supports',label:'Apoios e recursos necessários',placeholder:'Recursos de acessibilidade, tecnologia assistiva, comunicação e materiais.'},
-        {key:'strategies',label:'Estratégias e propostas de atendimento',placeholder:'Atividades, mediações, recursos e articulação com a sala comum.'},
-        {key:'service_frequency',label:'Organização e frequência do atendimento',placeholder:'Frequência, duração, formato individual ou em grupo, conforme definido pela escola.'}
+      {title:'II - Informações identificadas no Estudo de Caso',description:'Faça um breve relato do que foi observado no Estudo de Caso. Este campo deve sintetizar o documento de origem, sem contradizê-lo.',fields:[
+        {key:'case_study_summary',label:'Síntese do Estudo de Caso',placeholder:'Potencialidades, interesses, formas de participação, barreiras identificadas e apoios que fundamentam o plano.'}
       ]},
-      {title:'3. Monitoramento',description:'Registre evidências para revisar o plano.',fields:[
-        {key:'monitoring_evidence',label:'Evidências de aprendizagem e acompanhamento',placeholder:'Como será observado o avanço e a efetividade dos apoios?'},
-        {key:'review_date',label:'Data prevista para revisão',placeholder:'',type:'date'}
+      {title:'III - Apoios, Recursos e Serviços',description:'A partir do Estudo de Caso, analise e indique os serviços que devem ser disponibilizados conforme a necessidade do estudante.',fields:[
+        {key:'services_indicated',label:'Serviços e recursos indicados',placeholder:'Selecione os itens pertinentes ao estudante',type:'multi',options:['Recursos Pedagógicos, de Acessibilidade e de Tecnologia Assistiva','Professor de Libras ou Professor interlocutor de Libras','Professor Instrutor-mediador ou Guia-intérprete','Serviço de Profissional de Apoio Escolar']},
+        {key:'pae_support_activities',label:'Atividades e necessidades de apoio – Profissional de Apoio Escolar, quando indicado',placeholder:'Selecione somente as atividades para as quais há necessidade identificada',type:'multi',options:['Alimentação no cotidiano escolar','Higiene pessoal, íntima e bucal / utilização do banheiro','Locomoção nos ambientes escolares e espaços alternativos','Autocuidado no cotidiano escolar','Mediação e auxílio à superação de desafios gerais relacionados às atividades escolares','Suporte à comunicação e à interação social','Instrumentos para oportunizar a socialização']},
+        {key:'support_reasons',label:'Descrever os motivos para indicação do apoio',placeholder:'Justifique cada apoio a partir das barreiras e necessidades observadas no contexto escolar.'},
+        {key:'academic_skills',label:'Habilidades acadêmicas a desenvolver no AEE',placeholder:'Habilidades e potencialidades prioritárias, em caráter complementar ou suplementar ao currículo.'},
+        {key:'social_affective_skills',label:'Habilidades sociais e afetivas a desenvolver no AEE',placeholder:'Objetivos relacionados à comunicação, interação, participação, autorregulação e vínculos, conforme o Estudo de Caso.'},
+        {key:'daily_living_organization',label:'Habilidades de vida diária e organização',placeholder:'Objetivos relacionados à autonomia, organização, autocuidado e participação na rotina escolar, quando pertinentes.'},
+        {key:'skills_to_develop',label:'Descrever as habilidades que serão desenvolvidas durante o AEE, de forma complementar ou suplementar ao currículo',placeholder:'Habilidades específicas, objetivos observáveis e relação com as barreiras identificadas.'},
+        {key:'aee_strategies',label:'Descrever as estratégias utilizadas para desenvolver as habilidades no AEE (Sala de Recursos ou Modalidade Itinerante)',placeholder:'Estratégias, atividades, mediações, recursos e formas de acompanhamento.'},
+        {key:'bimester_1',label:'Planejamento bimestral – 1º Bimestre',placeholder:'Ações pedagógicas propostas para promover a aprendizagem.'},
+        {key:'bimester_2',label:'Planejamento bimestral – 2º Bimestre',placeholder:'Ações pedagógicas propostas para promover a aprendizagem.'},
+        {key:'bimester_3',label:'Planejamento bimestral – 3º Bimestre',placeholder:'Ações pedagógicas propostas para promover a aprendizagem.'},
+        {key:'bimester_4',label:'Planejamento bimestral – 4º Bimestre',placeholder:'Ações pedagógicas propostas para promover a aprendizagem.'},
+        {key:'classroom_teacher_contributions',label:'Em relação ao Professor Regente de classes/turmas ou professor de componentes curriculares',placeholder:'Informações, orientações e contribuições necessárias à atuação do professor.'},
+        {key:'collaborative_teaching_contributions',label:'Em relação ao Projeto Ensino Colaborativo realizado no turno escolar',placeholder:'Informações necessárias e articulações com o Professor Especializado atuante no Ensino Colaborativo.'},
+        {key:'management_team_contributions',label:'Em relação à equipe gestora e outros profissionais da Escola',placeholder:'Contribuições necessárias da gestão, GOE, PAE, merenda e demais profissionais, conforme o caso.'},
+        {key:'materials_accessibility_technology',label:'Materiais pedagógicos, recursos de acessibilidade e tecnologias assistivas a adaptar ou disponibilizar',placeholder:'Descreva os recursos e como garantirão o acesso aos conteúdos curriculares.'},
+        {key:'pdde_purchases',label:'Materiais e equipamentos a serem adquiridos pela Escola por meio do PDDE-Paulista',placeholder:'Indique materiais/equipamentos e a justificativa pedagógica. Se não houver indicação, registre.'},
+        {key:'school_barrier_measures',label:'Quais medidas a escola deve implementar para superar as barreiras identificadas no Estudo de Caso?',placeholder:'Medidas, responsáveis envolvidos e acompanhamento.'}
       ]}
     ],
-    note:'O PAEE organiza o atendimento educacional especializado. Ele complementa ou suplementa a escolarização e não substitui o currículo e o trabalho da sala comum.'
+    note:'Modelo estruturado conforme o ANEXO III da Resolução SEDUC nº 129/2025 e o modelo orientador de PAEE disponibilizado pela rede. O plano deve orientar as ações da comunidade escolar e ser atualizado conforme o acompanhamento do estudante.'
   },
   pei: {
     title:'PEI', subtitle:'Planejamento individualizado construído pelo professor da classe comum ou componente curricular, com apoio do professor especializado.',
@@ -184,11 +241,17 @@ export default function StudentInstrumentPage() {
     }else setSchoolBrand(null);
     const next:Record<string,string>={};
     fields.forEach(field=>{next[field.key]='';});
+    if(instrument.official){
+      next.student_name=studentResult.data.full_name??'';
+      next.grade=studentResult.data.grade??'';
+      next.school_name=selectedSchool?.name??'';
+    }
     if(recordResult.error){setError('Não foi possível carregar o registro.');}
     else if(recordResult.data){
       setRecordId(recordResult.data.id);
       setStatus(recordResult.data[instrument.statusKey]??instrument.statuses[0].value);
-      fields.forEach(field=>{next[field.key]=recordResult.data[field.key]==null?'':String(recordResult.data[field.key]);});
+      const savedOfficialData=recordResult.data.official_data && typeof recordResult.data.official_data==='object' ? recordResult.data.official_data as Record<string,unknown> : {};
+      fields.forEach(field=>{const saved=savedOfficialData[field.key]??recordResult.data[field.key];next[field.key]=saved==null?'':String(saved);});
     }else{setRecordId(null);setStatus(instrument.statuses[0].value);}
     setValues(next);setLoading(false);
   },[studentId,instrument,fields]);
@@ -204,7 +267,8 @@ export default function StudentInstrumentPage() {
     const {data:auth,error:authError}=await supabase.auth.getUser();
     if(authError||!auth.user){setError('Sua sessão expirou. Entre novamente.');setSaving(false);return;}
     const payload:Record<string,unknown>={owner_id:auth.user.id,student_id:student.id,[instrument.statusKey]:status,updated_at:new Date().toISOString()};
-    fields.forEach(field=>{payload[field.key]=values[field.key]?.trim()||null;});
+    if(instrument.official){payload.official_data=values;}
+    else fields.forEach(field=>{payload[field.key]=values[field.key]?.trim()||null;});
     const result=recordId
       ? await supabase.from(instrument.table).update(payload).eq('id',recordId).select('id').single()
       : await supabase.from(instrument.table).insert(payload).select('id').single();
@@ -224,17 +288,18 @@ export default function StudentInstrumentPage() {
       <article className="print-document" aria-label="Documento para impressão">
         <header className="print-document-header">{schoolBrand?.logoUrl?<img className="print-school-logo" src={schoolBrand.logoUrl} alt="Logotipo institucional"/>:<div className="print-document-brand">INCLUir</div>}<div><strong>REGISTRO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</strong><span>{schoolBrand?.name||"Unidade escolar não identificada"}</span>{schoolBrand?.code&&<span>Código: {schoolBrand.code}</span>}{schoolBrand?.address&&<span>{schoolBrand.address}</span>}{schoolBrand?.phone&&<span>Telefone: {schoolBrand.phone}</span>}{schoolBrand?.email&&<span>{schoolBrand.email}</span>}<span>{instrument.title}</span></div></header>
         <section className="print-student-identification"><h2>Identificação do estudante</h2><p><strong>Estudante:</strong> {student.full_name}</p><p><strong>Ano / Série:</strong> {student.grade||'Não informado'} <strong>RA:</strong> {student.registration_code||'Não informado'}</p><p><strong>Situação:</strong> {instrument.statuses.find(item=>item.value===status)?.label||status}</p></section>
-        {instrument.sections.map(section=><section className="print-anamnesis-section" key={section.title}><h2>{section.title}</h2>{section.fields.filter(field=>values[field.key]?.trim()).map(field=><div className="print-anamnesis-field" key={field.key}><h3>{field.label}</h3><p>{values[field.key]}</p></div>)}</section>)}
+        {instrument.sections.map(section=><section className="print-anamnesis-section" key={section.title}><h2>{section.title}</h2>{section.fields.filter(field=>values[field.key]?.trim()).map(field=><div className="print-anamnesis-field" key={field.key}><h3>{field.label}</h3><p>{field.type==='multi'?values[field.key].split('|').filter(Boolean).join('; '):values[field.key]}</p></div>)}</section>)}
         <p className="print-document-note">{instrument.note}</p><section className="print-signatures"><h2>Responsáveis e assinaturas</h2><div className="print-signature-grid">{selectedSigners.length ? selectedSigners.map(person=><div className="print-signature" key={person.id}><span className="print-signature-line"/><strong>{person.full_name}</strong><small>{person.role||'Profissional responsável'}</small></div>) : <p>Responsáveis não selecionados.</p>}</div></section><footer className="print-document-footer"><span>INCLUir · Gestão da Educação Especial</span><span>Emitido em {new Date().toLocaleDateString('pt-BR')}</span></footer>
       </article>
       <form className="anamnesis-form" onSubmit={save}>
         <DocumentSigners documentId={recordId} documentType={params.instrument} onChange={setSelectedSigners}/>
         <section className="anamnesis-meta"><label className="student-field">Situação do documento<select value={status} onChange={event=>setStatus(event.target.value)}>{instrument.statuses.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label></section>
-        {instrument.sections.map(section=><section className="anamnesis-section" key={section.title}><div className="anamnesis-section-heading"><h2>{section.title}</h2><p>{section.description}</p></div><div className="anamnesis-fields">{section.fields.map(field=><label className="student-field" key={field.key}>{field.label}{field.type==='date'?<input type="date" value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)}/>:field.type==='select'?<select value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)}><option value="">Selecione uma opção</option>{(field.options||[]).map(option=><option key={option} value={option}>{option}</option>)}</select>:<textarea rows={4} value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)} placeholder={field.placeholder}/>}</label>)}</div></section>)}
+        {instrument.sections.map(section=><section className="anamnesis-section" key={section.title}><div className="anamnesis-section-heading"><h2>{section.title}</h2><p>{section.description}</p></div><div className="anamnesis-fields">{section.fields.map(field=><label className="student-field" key={field.key}>{field.label}{field.type==='date'?<input type="date" value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)}/>:field.type==='select'?<select value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)}><option value="">Selecione uma opção</option>{(field.options||[]).map(option=><option key={option} value={option}>{option}</option>)}</select>:field.type==='multi'?<div className="instrument-checkbox-grid">{(field.options||[]).map(option=><label key={option}><input type="checkbox" checked={(values[field.key]||'').split('|').includes(option)} onChange={event=>{const selected=(values[field.key]||'').split('|').filter(Boolean);const next=event.target.checked?[...selected,option]:selected.filter(item=>item!==option);update(field.key,next.join('|'));}}/><span>{option}</span></label>)}</div>:<textarea rows={4} value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)} placeholder={field.placeholder}/>}</label>)}</div></section>)}
         <div className="anamnesis-actions"><button className="students-secondary-button" type="button" onClick={()=>router.push('/estudantes/'+studentId)}>Voltar ao prontuário</button><button className="students-primary-button" type="submit" disabled={saving}>{saving?'Salvando…':'Salvar documento'}</button></div>
       </form>
       {error&&<p className="students-alert students-alert-error" role="alert">{error}</p>}{message&&<p className="students-alert students-alert-success" role="status">{message}</p>}
     </>:<section className="students-list-panel"><div className="students-empty">Estudante não encontrado.</div></section>}
+    <style jsx>{`.instrument-checkbox-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.instrument-checkbox-grid label{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border:1px solid #dce5e8;border-radius:8px;font-size:13px;font-weight:500}.instrument-checkbox-grid input{margin-top:2px;accent-color:#1c6570}@media(max-width:640px){.instrument-checkbox-grid{grid-template-columns:1fr}}`}</style>
     <p className="students-safety-note"><strong>Confidencialidade:</strong> utilize registros objetivos, necessários ao planejamento educacional e baseados em informações observadas ou compartilhadas.</p>
     <footer className="students-footer">INCLUir · Gestão da Educação Especial <span>Documento pedagógico · 2026</span></footer>
   </main>;

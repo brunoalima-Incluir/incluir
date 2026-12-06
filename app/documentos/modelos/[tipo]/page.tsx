@@ -34,6 +34,18 @@ const templates: Record<string, { title: string; subtitle: string; fields: Field
     {key:'actions',label:'Apoios, orientações e ações colaborativas realizadas',type:'textarea',placeholder:'Registre o que foi planejado ou realizado em conjunto.'},
     {key:'agreements',label:'Combinados e continuidade',type:'textarea',placeholder:'Responsáveis, prazos e aspectos a acompanhar.'}
   ]},
+  'termo-orientacao-apoio-colaborativo': { title:'Termo de Orientação e Apoio Colaborativo', subtitle:'Formalização das orientações e contribuições pedagógicas compartilhadas no Ensino Colaborativo', fields:[
+    {key:'date',label:'Data da orientação',type:'date'}, {key:'teacher',label:'Professor(a) da sala comum',placeholder:'Nome completo'},
+    {key:'specialist',label:'Professor(a) especializado(a)',placeholder:'Nome completo'}, {key:'student',label:'Estudante (quando pertinente)',placeholder:'Nome do estudante'},
+    {key:'class',label:'Turma / componente curricular',placeholder:'Ex.: 7º ano A – Matemática'},
+    {key:'focus',label:'Foco da orientação',type:'select',options:['Estratégias pedagógicas inclusivas','Mapeamento da sala de aula','Adaptação ou flexibilização de atividades','Acessibilidade e tecnologia assistiva','Elaboração ou revisão do PEI','Identificação de barreiras à participação e aprendizagem','Avaliação inclusiva','Organização de recursos e materiais pedagógicos','Outras orientações']},
+    {key:'context',label:'Contextualização da necessidade pedagógica',type:'textarea',placeholder:'Descreva objetivamente a situação que motivou a orientação, sem atribuir dificuldades ou barreiras exclusivamente ao estudante.'},
+    {key:'guidance',label:'Orientações e contribuições compartilhadas',type:'textarea',placeholder:'Registre as sugestões, estratégias e contribuições apresentadas.'},
+    {key:'strategies',label:'Estratégias e apoios acordados',type:'textarea',placeholder:'Descreva as ações que poderão ser desenvolvidas em parceria.'},
+    {key:'resources',label:'Recursos e acessibilizações necessários',type:'textarea',placeholder:'Materiais, recursos visuais, tecnologia assistiva, organização do ambiente etc.'},
+    {key:'agreements',label:'Combinados e responsabilidades compartilhadas',type:'textarea',placeholder:'Registre os combinados, respeitando as atribuições de cada profissional.'},
+    {key:'followup',label:'Acompanhamento / devolutiva prevista',type:'textarea',placeholder:'Data ou período para retomada e aspectos a observar.'}
+  ]},
   'autorizacao-aee': { title:'Autorização para atendimento no AEE', subtitle:'Sala de Recursos Multifuncionais / Itinerância – contraturno ou durante o horário escolar', fields:[
     {key:'student',label:'Nome do(a) estudante',placeholder:'Nome completo'}, {key:'grade',label:'Ano / turma',placeholder:'Ex.: 4º ano B'},
     {key:'responsible',label:'Nome do(a) responsável legal',placeholder:'Nome completo'}, {key:'relationship',label:'Grau de parentesco / vínculo',placeholder:'Mãe, pai, responsável legal…'},

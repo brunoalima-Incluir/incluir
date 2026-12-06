@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
 type ClassOption = { id: string; name: string; grade: string | null };
+type InstrumentStatus = { student_id: string; status: string; updated_at: string };
 type Student = {
   id: string;
   class_id: string | null;
@@ -16,6 +17,7 @@ type Student = {
   active: boolean;
 };
 
+const instrumentLabels: Record<string, string> = { nao_iniciado: 'Não iniciado', em_andamento: 'Em andamento', aguardando_informacoes: 'Aguardando informações', concluido: 'Concluído', em_elaboracao: 'Em elaboração', em_revisao: 'Em revisão', compartilhado: 'Compartilhado', em_acompanhamento: 'Em acompanhamento', pendente: 'Pendente', revisado: 'Revisado' };
 const statusLabels: Record<Student['eligibility_status'], string> = {
   elegivel: 'Elegível',
   em_investigacao: 'Em investigação',
@@ -26,6 +28,9 @@ export default function StudentsPage() {
   const [students, setStudents] = useState<Student[]>([]);
   const [classes, setClasses] = useState<ClassOption[]>([]);
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
+  const [caseStatuses, setCaseStatuses] = useState<Record<string, string>>({});
+  const [paeeStatuses, setPaeeStatuses] = useState<Record<string, string>>({});
+  const [peiStatuses, setPeiStatuses] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -43,12 +48,23 @@ export default function StudentsPage() {
     setLoading(true);
     setError('');
     const supabase = createClient();
-    const [studentResult, classResult] = await Promise.all([
+    const [studentResult, classResult, caseResult, paeeResult, peiResult] = await Promise.all([
       supabase.from('students').select('id, class_id, full_name, registration_code, grade, eligibility_status, support_level, active').eq('active', true).order('full_name', { ascending: true }),
       supabase.from('classes').select('id, name, grade').order('name'),
+      supabase.from('case_studies').select('student_id,status,updated_at').order('updated_at',{ascending:false}),
+      supabase.from('paee_records').select('student_id,status,updated_at').order('updated_at',{ascending:false}),
+      supabase.from('pei_records').select('student_id,status,updated_at').order('updated_at',{ascending:false}),
     ]);
     const { data, error: queryError } = studentResult;
     setClasses((classResult.data ?? []) as ClassOption[]);
+    const latestByStudent = (rows: InstrumentStatus[] | null) => {
+      const map: Record<string,string> = {};
+      for (const row of rows ?? []) if (!map[row.student_id]) map[row.student_id] = row.status;
+      return map;
+    };
+    setCaseStatuses(latestByStudent(caseResult.data as InstrumentStatus[] | null));
+    setPaeeStatuses(latestByStudent(paeeResult.data as InstrumentStatus[] | null));
+    setPeiStatuses(latestByStudent(peiResult.data as InstrumentStatus[] | null));
 
     if (queryError) {
       setError('Não foi possível carregar os estudantes. Verifique sua conexão e tente novamente.');
@@ -144,6 +160,24 @@ export default function StudentsPage() {
         <div><span className="students-summary-label">Cadastros ativos</span><strong>{students.length}</strong></div>
         <div><span className="students-summary-label">Elegíveis</span><strong>{students.filter((student) => student.eligibility_status === 'elegivel').length}</strong></div>
         <div><span className="students-summary-label">Em investigação</span><strong>{students.filter((student) => student.eligibility_status === 'em_investigacao').length}</strong></div>
+      </section>
+      <section className="student-pending-panel">
+        <div className="students-list-heading"><div><span className="students-eyebrow">ACOMPANHAMENTO INDIVIDUAL</span><h2>Pendências por estudante</h2><p>Situação do registro mais recente de cada instrumento. A ausência de registro aparece como “Não iniciado”.</p></div><span className="student-form-note">{students.length} estudante(s)</span></div>
+        {loading ? <div className="students-empty">Carregando pendências…</div> : students.length === 0 ? <div className="students-empty">Cadastre estudantes para visualizar o acompanhamento documental.</div> : <div className="student-pending-list">{filteredStudents.map((student) => {
+          const caseStatus = caseStatuses[student.id] || 'nao_iniciado';
+          const paeeStatus = paeeStatuses[student.id] || 'nao_iniciado';
+          const peiStatus = peiStatuses[student.id] || 'nao_iniciado';
+          const pendingCount = Number(caseStatus !== 'concluido') + Number(paeeStatus !== 'concluido') + Number(!['concluido','revisado'].includes(peiStatus));
+          return <article className="student-pending-card" key={student.id}>
+            <div className="student-pending-identity"><strong>{student.full_name}</strong><small>{student.grade || 'Ano/série não informado'} · RA: {student.registration_code || 'Não informado'}</small></div>
+            <div className="student-pending-statuses">
+              <Link href={`/estudantes/${student.id}/estudo-de-caso`}><span>Estudo de Caso</span><strong className={caseStatus === 'concluido' ? 'status-done' : 'status-open'}>{instrumentLabels[caseStatus] || caseStatus}</strong></Link>
+              <Link href={`/estudantes/${student.id}/paee`}><span>PAEE</span><strong className={paeeStatus === 'concluido' ? 'status-done' : 'status-open'}>{instrumentLabels[paeeStatus] || paeeStatus}</strong></Link>
+              <Link href={`/estudantes/${student.id}/pei`}><span>PEI</span><strong className={['concluido','revisado'].includes(peiStatus) ? 'status-done' : 'status-open'}>{instrumentLabels[peiStatus] || peiStatus}</strong></Link>
+            </div>
+            <div className="student-pending-footer"><span>{pendingCount === 0 ? 'Fluxo documental concluído' : `${pendingCount} instrumento(s) a acompanhar`}</span><Link href={`/estudantes/${student.id}`}>Abrir prontuário →</Link></div>
+          </article>;
+        })}</div>}
       </section>
       <section className="carometro-panel">
         <div className="students-list-heading"><div><span className="students-eyebrow">VISÃO RÁPIDA</span><h2>Carômetro dos estudantes</h2><p>Foto, identificação e situação de acompanhamento.</p></div></div>

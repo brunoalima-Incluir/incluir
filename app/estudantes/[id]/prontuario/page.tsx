@@ -154,7 +154,7 @@ export default function DigitalAeeRecordPage() {
             return <section className="aee-dossier-record-section" key={source.table}>
               <h4>{index+5}. {source.title}</h4><p>{source.description}</p>
               {items.length===0?<p className="aee-dossier-empty">Nenhum registro localizado nesta área.</p>:items.map((record,recordIndex)=>{
-                const entries=Object.entries(record).filter(([key,value])=>!hiddenKeys.has(key)&&value!==null&&value!==''&&!(typeof value==='object'&&!Array.isArray(value))).filter(([key])=>!['file_size','mime_type'].includes(key));
+                const officialEntries=record.official_data&&typeof record.official_data==='object'&&!Array.isArray(record.official_data)?Object.entries(record.official_data as Record<string,unknown>):[];const officialKeys=new Set(officialEntries.map(([key])=>key));const entries=[...Object.entries(record).filter(([key,value])=>key!=='official_data'&&!officialKeys.has(key)&&!hiddenKeys.has(key)&&value!==null&&value!==''&&!(typeof value==='object'&&!Array.isArray(value))).filter(([key])=>!['file_size','mime_type'].includes(key)),...officialEntries.filter(([,value])=>value!==null&&value!=='' )];
                 return <article className="aee-dossier-record" key={String(record.id||recordIndex)}>
                   <div className="aee-dossier-record-head"><strong>Registro {items.length-recordIndex}</strong><span>{formatDate(record.created_at||record.session_date||record.interview_date||record.observed_at||record.occurred_at||record.referral_date)}</span></div>
                   <dl>{entries.map(([key,value])=><div key={key}><dt>{labelFor(key)}</dt><dd>{dateKeys.test(key)?formatDate(value):displayValue(value)}</dd></div>)}</dl>

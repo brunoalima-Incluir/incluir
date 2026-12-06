@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
-type Student = { id: string; full_name: string; grade: string | null; registration_code: string | null };
-type SchoolBrand = { name: string; address: string | null; phone: string | null; email: string | null; logoUrl: string | null };
+type Student = { id: string; full_name: string; grade: string | null; registration_code: string | null; class_id: string | null };
+type SchoolBrand = { name: string; code: string | null; address: string | null; phone: string | null; email: string | null; logoUrl: string | null };
 type FormData = {
   interview_date: string;
   participants: string;
@@ -65,7 +65,7 @@ export default function AnamnesisPage() {
     setError('');
     const supabase = createClient();
     const { data: studentData, error: studentError } = await supabase
-      .from('students').select('id, full_name, grade, registration_code').eq('id', studentId).maybeSingle();
+      .from('students').select('id, full_name, grade, registration_code, class_id').eq('id', studentId).maybeSingle();
     if (studentError || !studentData) {
       setStudent(null);
       setError('Não foi possível localizar este estudante ou você não tem permissão para acessá-lo.');
@@ -73,14 +73,20 @@ export default function AnamnesisPage() {
       return;
     }
     setStudent(studentData as Student);
-    const { data: school } = await supabase.from('schools').select('name,address,phone,email,logo_path').limit(1).maybeSingle();
+    const [classResult, schoolsResult] = await Promise.all([
+      studentData.class_id ? supabase.from('classes').select('school_id').eq('id', studentData.class_id).maybeSingle() : Promise.resolve({data:null,error:null}),
+      supabase.from('schools').select('id,name,code,address,phone,email,logo_path').order('created_at', {ascending:true})
+    ]);
+    const schoolRows = schoolsResult.data ?? [];
+    const linkedSchoolId = classResult.data?.school_id;
+    const school = linkedSchoolId ? schoolRows.find(item => item.id === linkedSchoolId) : schoolRows.length === 1 ? schoolRows[0] : null;
     if (school) {
       let logoUrl: string | null = null;
       if (school.logo_path) {
         const { data: signedLogo } = await supabase.storage.from('student-files').createSignedUrl(school.logo_path, 3600);
         logoUrl = signedLogo?.signedUrl ?? null;
       }
-      setSchoolBrand({ name: school.name, address: school.address, phone: school.phone, email: school.email, logoUrl });
+      setSchoolBrand({ name: school.name, code: school.code, address: school.address, phone: school.phone, email: school.email, logoUrl });
     } else setSchoolBrand(null);
     const { data: record, error: recordError } = await supabase
       .from('anamnesis_records').select('*').eq('student_id', studentId).maybeSingle();
@@ -156,7 +162,7 @@ export default function AnamnesisPage() {
         <article className="print-document" aria-label="Documento para impressão">
           <header className="print-document-header">
             {schoolBrand?.logoUrl ? <img className="print-school-logo" src={schoolBrand.logoUrl} alt="Logotipo institucional"/> : <div className="print-document-brand">INCLUir</div>}
-            <div><strong>REGISTRO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</strong><span>{schoolBrand?.name || "INCLUir · Gestão da Educação Especial"}</span>{schoolBrand?.address && <span>{schoolBrand.address}</span>}{schoolBrand?.phone && <span>Telefone: {schoolBrand.phone}</span>}{schoolBrand?.email && <span>{schoolBrand.email}</span>}<span>Anamnese – informações compartilhadas pela família</span></div>
+            <div><strong>REGISTRO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</strong><span>{schoolBrand?.name || "Unidade escolar não identificada"}</span>{schoolBrand?.code && <span>Código: {schoolBrand.code}</span>}{schoolBrand?.address && <span>{schoolBrand.address}</span>}{schoolBrand?.phone && <span>Telefone: {schoolBrand.phone}</span>}{schoolBrand?.email && <span>{schoolBrand.email}</span>}<span>Anamnese – informações compartilhadas pela família</span></div>
           </header>
           <section className="print-student-identification">
             <h2>Identificação do estudante</h2>

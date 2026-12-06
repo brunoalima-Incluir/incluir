@@ -65,6 +65,7 @@ export default function DocumentTemplatePage() {
   const template = templates[slug];
   const supabase = useMemo(() => createClient(), []);
   const [students,setStudents] = useState<Student[]>([]);
+  const [schools,setSchools] = useState<School[]>([]);
   const [studentId,setStudentId] = useState('');
   const [school,setSchool] = useState<School|null>(null);
   const [logoUrl,setLogoUrl] = useState('');
@@ -81,6 +82,7 @@ export default function DocumentTemplatePage() {
       if(!active) return;
       setStudents((studentsResult.data ?? []) as Student[]);
       const schoolRows = (schoolsResult.data ?? []) as School[];
+      setSchools(schoolRows);
       if(schoolRows.length === 1) {
         const selected = schoolRows[0];
         setSchool(selected);
@@ -93,6 +95,16 @@ export default function DocumentTemplatePage() {
     });
     return () => { active = false; };
   },[supabase]);
+
+  async function selectSchool(id:string) {
+    const selected = schools.find(item => item.id === id) ?? null;
+    setSchool(selected);
+    setLogoUrl('');
+    if(selected?.logo_path) {
+      const {data} = await supabase.storage.from('student-files').createSignedUrl(selected.logo_path, 3600);
+      setLogoUrl(data?.signedUrl ?? '');
+    }
+  }
 
   async function selectStudent(id:string) {
     setStudentId(id);
@@ -125,6 +137,7 @@ export default function DocumentTemplatePage() {
     <section className="student-form no-print">
       <div className="student-form-heading"><div><h2>Identificação institucional</h2><p>Confira e complete os dados antes de emitir.</p></div></div>
       <div className="student-form-grid">
+        {schools.length > 1 && <label className="student-field">Unidade escolar deste documento<select value={school?.id ?? ''} onChange={e=>void selectSchool(e.target.value)}><option value="">Selecione a escola</option>{schools.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
         <div className="template-institution-preview">{logoUrl ? <img src={logoUrl} alt="Logotipo institucional da escola"/> : <span className="template-logo-missing">Logo não cadastrado</span>}<div><strong>{school?.name || 'Unidade escolar não identificada'}</strong><span>{school?.code ? 'Código SEDUC: '+school.code : 'Código não informado'}</span><span>{school?.address || 'Endereço não informado'}</span><span>{[school?.phone,school?.email].filter(Boolean).join(' · ') || 'Telefone e e-mail não informados'}</span></div></div>
         {!logoUrl && <p className="students-alert students-alert-error">Para emitir documentos com o padrão institucional, carregue o logotipo em Configurações → Dados Institucionais → Unidade escolar.</p>}
         {template.fields.some(f=>f.key==='student') && <label className="student-field">Selecionar estudante cadastrado<select value={studentId} onChange={e=>void selectStudent(e.target.value)}><option value="">Selecione (ou preencha o campo abaixo)</option>{students.map(s=><option key={s.id} value={s.id}>{s.full_name}{s.grade?' – '+s.grade:''}</option>)}</select></label>}

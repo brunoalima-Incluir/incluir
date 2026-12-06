@@ -71,7 +71,12 @@ export default function StudentsPage() {
     setPeiStatuses(latestByStudent(peiResult.data as InstrumentStatus[] | null));
     const latestReviewByStudent = (rows: InstrumentStatus[] | null) => {
       const map: Record<string,string> = {};
-      for (const row of rows ?? []) if (!map[row.student_id] && row.review_date) map[row.student_id] = row.review_date;
+      const seen = new Set<string>();
+      for (const row of rows ?? []) {
+        if (seen.has(row.student_id)) continue;
+        seen.add(row.student_id);
+        if (row.review_date) map[row.student_id] = row.review_date;
+      }
       return map;
     };
     setPaeeReviewDates(latestReviewByStudent(paeeResult.data as InstrumentStatus[] | null));
@@ -204,7 +209,9 @@ export default function StudentsPage() {
             return date <= horizon;
           }).sort((a,b) => a.date.localeCompare(b.date));
           return alerts.length === 0 ? <div className="students-empty">Nenhuma revisão vencida ou prevista para os próximos 30 dias com as datas atualmente registradas.</div> : <div className="student-review-list">{alerts.map(item => {
-            const overdue = new Date(`${item.date}T00:00:00`) < today;
+            const reviewDay = new Date(`${item.date}T00:00:00`);
+            const overdue = reviewDay < today;
+            const dueToday = reviewDay.getTime() === today.getTime();
             return <article className="student-review-alert" key={`${item.student.id}-${item.label}`}><div><strong>{item.student.full_name}</strong><small>{item.label} · Revisão {overdue ? 'vencida' : 'próxima'}</small></div><time dateTime={item.date}>{new Date(`${item.date}T00:00:00`).toLocaleDateString('pt-BR')}</time><Link href={`/estudantes/${item.student.id}`}>Abrir prontuário →</Link></article>;
           })}</div>;
         })()}

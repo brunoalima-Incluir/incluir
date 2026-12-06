@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
-type Student = { id: string; full_name: string; registration_code: string | null; grade: string | null; eligibility_status: string; support_level: string | null; class_id?: string | null };
+type Student = { id: string; full_name: string; registration_code: string | null; grade: string | null; eligibility_status: string; diagnostic_hypothesis: string | null; support_level: string | null; class_id?: string | null };
 type School = { id:string; name:string; code:string|null; address:string|null; phone:string|null; email:string|null; logo_path:string|null };
 type DocumentRecord = { id: string; file_path: string; file_name: string; mime_type: string; file_size: number; category: string; created_at: string };
 const categories = [
@@ -84,7 +84,7 @@ export default function StudentDetailsPage() {
     setError('');
     const supabase = createClient();
     const [studentResult, documentsResult] = await Promise.all([
-      supabase.from('students').select('id, full_name, registration_code, grade, eligibility_status, support_level, class_id').eq('id', studentId).single(),
+      supabase.from('students').select('id, full_name, registration_code, grade, eligibility_status, diagnostic_hypothesis, support_level, class_id').eq('id', studentId).single(),
       supabase.from('student_documents').select('id, file_path, file_name, mime_type, file_size, category, created_at').eq('student_id', studentId).order('created_at', { ascending: false }),
     ]);
     if (studentResult.error || !studentResult.data) {
@@ -213,7 +213,7 @@ export default function StudentDetailsPage() {
     <main className="students-page">
       <header className="students-topbar"><Link href="/estudantes" className="students-back">← Voltar para estudantes</Link><span className="students-brand"><span className="students-brand-symbol" /> INCLUir</span></header>
       {loading ? <section className="students-list-panel"><div className="students-empty">Carregando cadastro…</div></section> : student ? <>
-        <section className="students-heading"><div><span className="students-eyebrow">CADASTRO INDIVIDUAL</span><h1>{student.full_name}</h1><p>{student.grade || 'Ano/série não informado'} · RA: {student.registration_code || 'Não informado'}</p></div><span className="student-status student-status-elegivel">{student.eligibility_status === 'elegivel' ? 'Elegível' : student.eligibility_status === 'em_investigacao' ? 'Em investigação' : 'Não informado'}</span></section>
+        <section className="students-heading"><div><span className="students-eyebrow">CADASTRO INDIVIDUAL</span><h1>{student.full_name}</h1><p>{student.grade || 'Ano/série não informado'} · RA: {student.registration_code || 'Não informado'}</p><p><strong>HD / condição informada:</strong> {student.diagnostic_hypothesis || 'Não informada'}</p></div><span className={`student-status student-status-${student.eligibility_status}`}>{student.eligibility_status === 'elegivel' ? 'Elegível' : student.eligibility_status === 'em_investigacao' ? 'Em investigação' : 'Não informado'}</span></section>
         <section className="students-list-panel">
           <div className="students-list-heading"><div><h2>Documentos e arquivos</h2><p>Fotos, laudos, relatórios e outros documentos do estudante.</p></div><span className="student-form-note">Armazenamento privado · até 10 MB por arquivo</span></div>
           <div className="student-upload-row"><label className="student-field">Categoria do arquivo<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label><label className="students-primary-button student-upload-button">{uploading ? 'Enviando…' : '+ Anexar arquivo'}<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx" disabled={uploading} onChange={handleUpload} /></label></div>

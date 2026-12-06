@@ -58,6 +58,7 @@ export default function DocumentsPage(){
         <Link href="/documentos/modelos/memorando"><strong>Memorando</strong><span>Comunicação administrativa interna →</span></Link>
         <Link href="/documentos/modelos/declaracao-comparecimento"><strong>Declaração de Comparecimento</strong><span>Comprovação de presença na unidade escolar →</span></Link>
         <Link href="/documentos/modelos/solicitacao-presenca"><strong>Solicitação de Presença</strong><span>Convocação de responsável ou profissional para reunião →</span></Link>
+        <Link href="/documentos/modelos/termo-orientacao-apoio-colaborativo"><strong>Termo de Orientação e Apoio Colaborativo</strong><span>Formalização das orientações e contribuições pedagógicas compartilhadas →</span></Link>
         <Link href="/documentos/modelos/registro-apoio-colaborativo"><strong>Registro de Apoio Colaborativo</strong><span>Registro de planejamento, orientação e ação compartilhada →</span></Link>
         <Link href="/documentos/modelos/autorizacao-aee"><strong>Autorização para frequentar a Sala de Recursos / Itinerância AEE</strong><span>Autorização para atendimento no contraturno ou durante o horário escolar (PEI) →</span></Link>
       </div>

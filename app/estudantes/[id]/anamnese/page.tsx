@@ -25,7 +25,7 @@ const emptyForm: FormData = {
   health_information: '', communication_interaction: '', autonomy_daily_living: '',
   interests_preferences: '', school_history: '', family_expectations: '', other_information: '',
 };
-const sections: { title: string; description: string; fields: { key: keyof FormData; label: string; placeholder: string }[] }[] = [
+const sections: { title: string; description: string; fields: { key: keyof FormData; label: string; placeholder: string; type?: 'select'; options?: string[] }[] }[] = [
   { title: '1. Contexto familiar e responsáveis', description: 'Registre somente as informações compartilhadas pela família ou responsáveis.', fields: [
     { key: 'participants', label: 'Participantes da entrevista', placeholder: 'Quem participou da conversa e qual o vínculo com o estudante?' },
     { key: 'family_context', label: 'Contexto familiar e rede de apoio', placeholder: 'Informações que a família considera importantes sobre a rotina, os responsáveis e a rede de apoio.' },
@@ -35,8 +35,8 @@ const sections: { title: string; description: string; fields: { key: keyof FormD
     { key: 'health_information', label: 'Informações de saúde relevantes ao contexto escolar (opcional)', placeholder: 'Registre apenas o que a família desejar compartilhar e que tenha relação com os apoios na escola.' },
   ]},
   { title: '3. Comunicação, interação e autonomia', description: 'Considere os contextos e as formas de participação do estudante.', fields: [
-    { key: 'communication_interaction', label: 'Comunicação e interação', placeholder: 'Como o estudante costuma se comunicar, expressar escolhas e interagir nos diferentes ambientes?' },
-    { key: 'autonomy_daily_living', label: 'Autonomia e vida diária', placeholder: 'Quais atividades realiza com autonomia? Em quais situações necessita de apoio?' },
+    { key: 'communication_interaction', label: 'Comunicação e interação', placeholder: 'Selecione a forma predominante.', type: 'select', options: ['Comunicação oral','Gestos e expressões corporais','Expressões faciais e apontar','Comunicação alternativa e aumentativa (CAA)','Combina diferentes formas de comunicação','Comunicação ainda não identificada','Outra forma / requer observação'] },
+    { key: 'autonomy_daily_living', label: 'Autonomia e vida diária', placeholder: 'Selecione a condição relatada pela família.', type: 'select', options: ['Realiza atividades cotidianas com autonomia','Realiza com apoio pontual','Necessita de apoio frequente','Necessita de apoio contínuo','Autonomia varia conforme a atividade','Ainda não há informações suficientes'] },
   ]},
   { title: '4. Interesses, rotina e trajetória escolar', description: 'Valorize preferências, potencialidades e experiências.', fields: [
     { key: 'interests_preferences', label: 'Interesses, preferências e atividades significativas', placeholder: 'Brincadeiras, assuntos, recursos, atividades e temas de interesse.' },
@@ -188,7 +188,7 @@ export default function AnamnesisPage() {
           </section>
           {sections.map((section) => <section className="anamnesis-section" key={section.title}>
             <div className="anamnesis-section-heading"><h2>{section.title}</h2><p>{section.description}</p></div>
-            <div className="anamnesis-fields">{section.fields.map((field) => <label className="student-field" key={field.key}>{field.label}<textarea rows={4} value={form[field.key]} onChange={(event) => updateField(field.key, event.target.value)} placeholder={field.placeholder} /></label>)}</div>
+            <div className="anamnesis-fields">{section.fields.map((field) => <label className="student-field" key={field.key}>{field.label}{field.type === 'select' ? <select value={form[field.key]} onChange={(event) => updateField(field.key, event.target.value)}><option value="">Selecione uma opção</option>{(field.options || []).map((option) => <option key={option} value={option}>{option}</option>)}</select> : <textarea rows={4} value={form[field.key]} onChange={(event) => updateField(field.key, event.target.value)} placeholder={field.placeholder} />}</label>)}</div>
           </section>)}
           <div className="anamnesis-actions"><button className="students-secondary-button" type="submit" disabled={saving}>{saving ? 'Salvando…' : 'Salvar rascunho'}</button><button className="students-primary-button" type="button" disabled={saving} onClick={() => void saveRecord('concluida')}>{saving ? 'Salvando…' : 'Marcar como concluída'}</button></div>
         </form>

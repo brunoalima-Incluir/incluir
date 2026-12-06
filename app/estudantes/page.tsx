@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
 type ClassOption = { id: string; name: string; grade: string | null };
-type InstrumentStatus = { student_id: string; status: string; updated_at: string };
+type InstrumentStatus = { student_id: string; status: string; updated_at: string; review_date?: string | null };
 type Student = {
   id: string;
   class_id: string | null;
@@ -32,6 +32,8 @@ export default function StudentsPage() {
   const [paeeStatuses, setPaeeStatuses] = useState<Record<string, string>>({});
   const [peiStatuses, setPeiStatuses] = useState<Record<string, string>>({});
   const [instrumentLoadError, setInstrumentLoadError] = useState('');
+  const [paeeReviewDates, setPaeeReviewDates] = useState<Record<string,string>>({});
+  const [peiReviewDates, setPeiReviewDates] = useState<Record<string,string>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -53,8 +55,8 @@ export default function StudentsPage() {
       supabase.from('students').select('id, class_id, full_name, registration_code, grade, eligibility_status, support_level, active').eq('active', true).order('full_name', { ascending: true }),
       supabase.from('classes').select('id, name, grade').order('name'),
       supabase.from('case_studies').select('student_id,status,updated_at').order('updated_at',{ascending:false}),
-      supabase.from('paee_records').select('student_id,status,updated_at').order('updated_at',{ascending:false}),
-      supabase.from('pei_records').select('student_id,status,updated_at').order('updated_at',{ascending:false}),
+      supabase.from('paee_records').select('student_id,status,updated_at,review_date').order('updated_at',{ascending:false}),
+      supabase.from('pei_records').select('student_id,status,updated_at,review_date').order('updated_at',{ascending:false}),
     ]);
     const { data, error: queryError } = studentResult;
     setClasses((classResult.data ?? []) as ClassOption[]);
@@ -67,6 +69,13 @@ export default function StudentsPage() {
     setCaseStatuses(latestByStudent(caseResult.data as InstrumentStatus[] | null));
     setPaeeStatuses(latestByStudent(paeeResult.data as InstrumentStatus[] | null));
     setPeiStatuses(latestByStudent(peiResult.data as InstrumentStatus[] | null));
+    const latestReviewByStudent = (rows: InstrumentStatus[] | null) => {
+      const map: Record<string,string> = {};
+      for (const row of rows ?? []) if (!map[row.student_id] && row.review_date) map[row.student_id] = row.review_date;
+      return map;
+    };
+    setPaeeReviewDates(latestReviewByStudent(paeeResult.data as InstrumentStatus[] | null));
+    setPeiReviewDates(latestReviewByStudent(peiResult.data as InstrumentStatus[] | null));
 
     if (queryError) {
       setError('Não foi possível carregar os estudantes. Verifique sua conexão e tente novamente.');
@@ -180,6 +189,25 @@ export default function StudentsPage() {
             <div className="student-pending-footer"><span>{pendingCount === 0 ? 'Fluxo documental concluído' : `${pendingCount} instrumento(s) a acompanhar`}</span><Link href={`/estudantes/${student.id}`}>Abrir prontuário →</Link></div>
           </article>;
         })}</div>}
+      </section>
+      <section className="student-review-panel">
+        <div className="students-list-heading"><div><span className="students-eyebrow">PRAZOS DE ACOMPANHAMENTO</span><h2>Alertas de revisão</h2><p>PAEE e PEI com data de revisão vencida ou prevista para os próximos 30 dias. Somente datas já registradas são consideradas.</p></div></div>
+        {loading ? <div className="students-empty">Verificando datas…</div> : instrumentLoadError ? <p className="students-alert students-alert-error" role="alert">Alertas indisponíveis porque não foi possível consultar os instrumentos.</p> : (() => {
+          const today = new Date(); today.setHours(0,0,0,0);
+          const horizon = new Date(today); horizon.setDate(horizon.getDate()+30);
+          const alerts = filteredStudents.flatMap(student => ([
+            {student, label:'PAEE', date:paeeReviewDates[student.id]},
+            {student, label:'PEI', date:peiReviewDates[student.id]},
+          ])).filter(item => {
+            if (!item.date) return false;
+            const date = new Date(`${item.date}T00:00:00`);
+            return date <= horizon;
+          }).sort((a,b) => a.date.localeCompare(b.date));
+          return alerts.length === 0 ? <div className="students-empty">Nenhuma revisão vencida ou prevista para os próximos 30 dias com as datas atualmente registradas.</div> : <div className="student-review-list">{alerts.map(item => {
+            const overdue = new Date(`${item.date}T00:00:00`) < today;
+            return <article className="student-review-alert" key={`${item.student.id}-${item.label}`}><div><strong>{item.student.full_name}</strong><small>{item.label} · Revisão {overdue ? 'vencida' : 'próxima'}</small></div><time dateTime={item.date}>{new Date(`${item.date}T00:00:00`).toLocaleDateString('pt-BR')}</time><Link href={`/estudantes/${item.student.id}`}>Abrir prontuário →</Link></article>;
+          })}</div>;
+        })()}
       </section>
       <section className="carometro-panel">
         <div className="students-list-heading"><div><span className="students-eyebrow">VISÃO RÁPIDA</span><h2>Carômetro dos estudantes</h2><p>Foto, identificação e situação de acompanhamento.</p></div></div>

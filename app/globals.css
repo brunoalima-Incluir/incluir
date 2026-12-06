@@ -357,3 +357,16 @@
 .student-pending-statuses a:hover{border-color:#a9bdca;background:#f6f9fb}
 @media(max-width:760px){.student-pending-panel{padding:15px}.student-pending-list{grid-template-columns:1fr}}
 @media(max-width:420px){.student-pending-statuses{grid-template-columns:1fr}.student-pending-statuses a{flex-direction:row;justify-content:space-between;align-items:center}}
+
+
+/* Alertas de revisão PAEE/PEI */
+.student-review-panel{max-width:1200px;margin:0 auto 20px;padding:22px;background:#fff;border:1px solid #e4eaf0;border-radius:13px}
+.student-review-list{display:grid;gap:8px}
+.student-review-alert{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:12px 14px;border:1px solid #e7edf1;border-radius:9px;background:#fbfcfd}
+.student-review-alert>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.student-review-alert strong{font:800 11px Manrope,sans-serif;color:#263e55}
+.student-review-alert small{font-size:9px;color:#8a6a34}
+.student-review-alert time{font-size:10px;font-weight:800;color:#52687a;white-space:nowrap}
+.student-review-alert a{font-size:9px;font-weight:700;color:#486579;text-decoration:none;white-space:nowrap}
+.student-review-alert:hover{border-color:#b6c7d2;background:#f7fafb}
+@media(max-width:620px){.student-review-panel{padding:15px}.student-review-alert{grid-template-columns:1fr auto;gap:8px}.student-review-alert a{grid-column:1/-1}}

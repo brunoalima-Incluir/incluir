@@ -361,16 +361,7 @@ export default function StudentDetailsPage() {
           <div className="student-report-toolbar"><div><span className="students-eyebrow">DOCUMENTO INSTITUCIONAL</span><p>Exportação do prontuário com identificação da unidade escolar.</p></div><button type="button" className="students-primary-button" onClick={exportStudentRecord}>Gerar PDF do prontuário</button></div>
           <div className="no-print"><DocumentSigners documentId={student.id} documentType="student-timeline" onChange={setSelectedSigners}/></div>
           <div className="student-report-print">
-            <header className="student-report-header">
-              {schoolLogoUrl ? <img src={schoolLogoUrl} alt="Logotipo institucional" /> : <div className="student-report-logo-placeholder">LOGOTIPO<br/>DA ESCOLA</div>}
-              <div className="student-report-school">
-                <strong>{school?.name || 'Unidade escolar não identificada'}</strong>
-                {school?.code && <span>Código: {school.code}</span>}
-                {school?.address && <span>{school.address}</span>}
-                {(school?.phone || school?.email) && <span>{[school.phone,school.email].filter(Boolean).join(' · ')}</span>}
-                <b>PRONTUÁRIO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</b>
-              </div>
-            </header>
+            <header className="student-report-header">{schoolLogoUrl && <img src={schoolLogoUrl} alt="Logotipo da unidade escolar"/>}</header>
             <div className="student-report-title"><h2>Relatório cronológico do prontuário</h2><p>Documento emitido em {new Date().toLocaleDateString('pt-BR')}</p></div>
             <div className="student-report-student"><strong>Estudante: {student.full_name}</strong><span>RA: {student.registration_code || 'Não informado'}</span><span>Ano/série: {student.grade || 'Não informado'}</span></div>
             <section className="student-report-signatures"><h2>Responsáveis e assinaturas</h2><div>{selectedSigners.length ? selectedSigners.map(person=><div key={person.id}><span/><strong>{person.full_name}</strong><small>{person.role || 'Função não informada'}</small></div>) : <p>Responsáveis não selecionados.</p>}</div></section>

@@ -169,7 +169,6 @@ export default function AnamnesisPage() {
         <article className="print-document" aria-label="Documento para impressão">
           <header className="print-document-header">
             {schoolBrand?.logoUrl && <img className="print-school-logo" src={schoolBrand.logoUrl} alt="Logotipo da unidade escolar"/>}
-            <div><strong>{schoolBrand?.name || "Unidade escolar não identificada"}</strong>{schoolBrand?.code && <span>Código: {schoolBrand.code}</span>}{schoolBrand?.address && <span>{schoolBrand.address}</span>}{schoolBrand?.phone && <span>Telefone: {schoolBrand.phone}</span>}{schoolBrand?.email && <span>{schoolBrand.email}</span>}<span>Anamnese – informações compartilhadas pela família</span></div>
           </header>
           <section className="print-student-identification">
             <h2>Identificação do estudante</h2>

@@ -159,7 +159,7 @@ export default function StudentInstrumentPage() {
     if(!instrument){setLoading(false);return;}
     setLoading(true);setError('');
     const supabase=createClient();
-    const [studentResult,recordResult,schoolResult]=await Promise.all([
+    const [studentResult,recordResult]=await Promise.all([
       supabase.from('students').select('id,full_name,grade,registration_code,class_id').eq('id',studentId).maybeSingle(),
       supabase.from(instrument.table).select('*').eq('student_id',studentId).order('created_at',{ascending:false}).limit(1).maybeSingle(),
     ]);

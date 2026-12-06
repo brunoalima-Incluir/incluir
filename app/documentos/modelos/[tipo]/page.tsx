@@ -4,8 +4,10 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import DocumentSigners from '@/components/DocumentSigners';
 
-type Student = { id: string; full_name: string; grade: string | null };
+type Student = { id: string; full_name: string; grade: string | null; class_id: string | null };
+type School = { id: string; name: string; code: string | null; address: string | null; phone: string | null; email: string | null; logo_path: string | null };
 type Field = { key: string; label: string; placeholder?: string; type?: 'text' | 'date' | 'time' | 'textarea' | 'select'; options?: string[] };
 
 const templates: Record<string, { title: string; subtitle: string; fields: Field[] }> = {
@@ -64,29 +66,49 @@ export default function DocumentTemplatePage() {
   const supabase = useMemo(() => createClient(), []);
   const [students,setStudents] = useState<Student[]>([]);
   const [studentId,setStudentId] = useState('');
-  const [school,setSchool] = useState('Unidade Escolar');
-  const [schoolCode,setSchoolCode] = useState('');
-  const [city,setCity] = useState('Campinas/SP');
+  const [school,setSchool] = useState<School|null>(null);
+  const [logoUrl,setLogoUrl] = useState('');
+  const [selectedSigners,setSelectedSigners] = useState<{id:string;full_name:string;role:string|null}[]>([]);
   const [values,setValues] = useState<Record<string,string>>({});
   const [loading,setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    void supabase.from('students').select('id,full_name,grade').order('full_name').then(({data}) => {
-      if(active) { setStudents((data ?? []) as Student[]); setLoading(false); }
-    });
-    void supabase.from('school_settings').select('*').limit(1).maybeSingle().then(({data}) => {
-      if(!active || !data) return;
-      const row = data as Record<string,unknown>;
-      const name = row.name ?? row.school_name;
-      const code = row.code ?? row.school_code;
-      const address = row.address ?? row.city;
-      if(typeof name === 'string' && name.trim()) setSchool(name);
-      if(typeof code === 'string') setSchoolCode(code);
-      if(typeof address === 'string' && address.trim()) setCity(address);
+    void Promise.all([
+      supabase.from('students').select('id,full_name,grade,class_id').order('full_name'),
+      supabase.from('schools').select('id,name,code,address,phone,email,logo_path').order('name')
+    ]).then(async ([studentsResult, schoolsResult]) => {
+      if(!active) return;
+      setStudents((studentsResult.data ?? []) as Student[]);
+      const schoolRows = (schoolsResult.data ?? []) as School[];
+      if(schoolRows.length === 1) {
+        const selected = schoolRows[0];
+        setSchool(selected);
+        if(selected.logo_path) {
+          const {data} = await supabase.storage.from('student-files').createSignedUrl(selected.logo_path, 3600);
+          if(active) setLogoUrl(data?.signedUrl ?? '');
+        }
+      }
+      setLoading(false);
     });
     return () => { active = false; };
   },[supabase]);
+
+  async function selectStudent(id:string) {
+    setStudentId(id);
+    const selected = students.find(item => item.id === id);
+    if(selected) update('student', selected.full_name + (selected.grade ? ' – ' + selected.grade : ''));
+    if(!selected?.class_id) return;
+    const {data:classRow} = await supabase.from('classes').select('school_id').eq('id', selected.class_id).maybeSingle();
+    if(!classRow?.school_id) return;
+    const {data:schoolRow} = await supabase.from('schools').select('id,name,code,address,phone,email,logo_path').eq('id', classRow.school_id).maybeSingle();
+    if(!schoolRow) return;
+    setSchool(schoolRow as School);
+    if(schoolRow.logo_path) {
+      const {data} = await supabase.storage.from('student-files').createSignedUrl(schoolRow.logo_path, 3600);
+      setLogoUrl(data?.signedUrl ?? '');
+    } else setLogoUrl('');
+  }
 
   if(!template) return <main className="students-page"><h1>Modelo não encontrado</h1><Link href="/documentos">Voltar à Central de Documentos</Link></main>;
 
@@ -99,14 +121,13 @@ export default function DocumentTemplatePage() {
 
   return <main className="students-page">
     <header className="students-topbar no-print"><Link href="/documentos" className="students-back">← Central de Documentos</Link><span className="students-brand"><span className="students-brand-symbol"/> INCLUir</span></header>
-    <section className="students-heading no-print"><div><span className="students-eyebrow">MODELO EDITÁVEL · EMISSÃO A4</span><h1>{template.title}</h1><p>{template.subtitle}</p></div><button className="students-primary-button" type="button" onClick={() => window.print()}>Imprimir / Salvar em PDF</button></section>
+    <section className="students-heading no-print"><div><span className="students-eyebrow">MODELO EDITÁVEL · EMISSÃO A4</span><h1>{template.title}</h1><p>{template.subtitle}</p></div><button className="students-primary-button" type="button" onClick={() => window.print()} disabled={!logoUrl}>Imprimir / Salvar em PDF</button></section>
     <section className="student-form no-print">
       <div className="student-form-heading"><div><h2>Identificação institucional</h2><p>Confira e complete os dados antes de emitir.</p></div></div>
       <div className="student-form-grid">
-        <label className="student-field">Unidade escolar<input value={school} onChange={e=>setSchool(e.target.value)}/></label>
-        <label className="student-field">Código da escola<input value={schoolCode} onChange={e=>setSchoolCode(e.target.value)} placeholder="Código SEDUC"/></label>
-        <label className="student-field">Município / endereço<input value={city} onChange={e=>setCity(e.target.value)}/></label>
-        {template.fields.some(f=>f.key==='student') && <label className="student-field">Selecionar estudante cadastrado<select value={studentId} onChange={e=>{setStudentId(e.target.value);const s=students.find(x=>x.id===e.target.value);if(s)update('student',s.full_name);}}><option value="">Selecione (ou preencha o campo abaixo)</option>{students.map(s=><option key={s.id} value={s.id}>{s.full_name}{s.grade?' – '+s.grade:''}</option>)}</select></label>}
+        <div className="template-institution-preview">{logoUrl ? <img src={logoUrl} alt="Logotipo institucional da escola"/> : <span className="template-logo-missing">Logo não cadastrado</span>}<div><strong>{school?.name || 'Unidade escolar não identificada'}</strong><span>{school?.code ? 'Código SEDUC: '+school.code : 'Código não informado'}</span><span>{school?.address || 'Endereço não informado'}</span><span>{[school?.phone,school?.email].filter(Boolean).join(' · ') || 'Telefone e e-mail não informados'}</span></div></div>
+        {!logoUrl && <p className="students-alert students-alert-error">Para emitir documentos com o padrão institucional, carregue o logotipo em Configurações → Dados Institucionais → Unidade escolar.</p>}
+        {template.fields.some(f=>f.key==='student') && <label className="student-field">Selecionar estudante cadastrado<select value={studentId} onChange={e=>void selectStudent(e.target.value)}><option value="">Selecione (ou preencha o campo abaixo)</option>{students.map(s=><option key={s.id} value={s.id}>{s.full_name}{s.grade?' – '+s.grade:''}</option>)}</select></label>}
       </div>
     </section>
     <section className="student-form no-print">
@@ -117,16 +138,18 @@ export default function DocumentTemplatePage() {
         </label>)}
       </div>
     </section>
+    <section className="no-print"><DocumentSigners documentId={null} documentType={slug} draft onChange={setSelectedSigners}/></section>
     <article className="template-print-sheet">
-      <header className="template-print-header"><div className="template-print-logo">INCLUir</div><div><strong>{school}</strong><span>Gestão da Educação Especial {schoolCode ? ' · Código SEDUC '+schoolCode : ''}</span><span>{city}</span></div></header>
+      <header className="template-print-header">{logoUrl ? <img src={logoUrl} alt="Logotipo institucional"/> : <span>LOGOTIPO NÃO CADASTRADO</span>}<div><strong>{school?.name || 'Unidade escolar não identificada'}</strong>{school?.code&&<span>Código SEDUC: {school.code}</span>}{school?.address&&<span>{school.address}</span>}{(school?.phone||school?.email)&&<span>{[school.phone,school.email].filter(Boolean).join(' · ')}</span>}</div></header>
       <div className="template-print-title"><h1>{template.title}</h1><p>{template.subtitle}</p></div>
       {template.fields.map(field=><section className="template-print-field" key={field.key}><strong>{field.label}</strong><p>{displayValue(field)}</p></section>)}
-      <p className="template-print-date">{city} — {new Date().toLocaleDateString('pt-BR')}</p>
-      <div className="template-print-signatures"><div>____________________________________<span>Assinatura / identificação do responsável</span></div><div>____________________________________<span>Assinatura / identificação do profissional responsável</span></div></div>
+      <p className="template-print-date">{school?.address || ''} — {new Date().toLocaleDateString('pt-BR')}</p>
+      <section className="template-print-signatures"><h2>Responsáveis e assinaturas</h2><div className="template-print-signature-grid">{selectedSigners.length ? selectedSigners.map(person=><div className="template-print-signature" key={person.id}><span></span><strong>{person.full_name}</strong><small>{person.role || 'Função não informada'}</small></div>) : <p>Responsáveis não selecionados para este documento.</p>}</div></section>
       <p className="template-print-note">Documento gerado como modelo editável. Conferir os dados institucionais e as normas internas antes de assinar ou protocolar.</p>
     </article>
     <style jsx>{`
       .template-print-sheet{display:none;background:#fff;color:#172b3d}
+      .template-institution-preview{display:flex;align-items:center;gap:16px;padding:14px;border:1px solid #dce5e8;border-radius:12px;margin-bottom:14px}.template-institution-preview img{width:76px;height:76px;object-fit:contain}.template-institution-preview div{display:grid;gap:4px}.template-institution-preview span{font-size:12px;color:#64748b}.template-logo-missing{font-size:11px;color:#b45309;padding:10px;border:1px dashed #d97706;border-radius:8px}
       @media print{
         @page{size:A4;margin:18mm}
         body{background:#fff!important}
@@ -134,7 +157,7 @@ export default function DocumentTemplatePage() {
         .no-print{display:none!important}
         .template-print-sheet{display:block!important;font-family:Arial,sans-serif;font-size:11pt;line-height:1.45}
         .template-print-header{display:flex;align-items:center;gap:16px;border-bottom:2px solid #244a60;padding-bottom:12px;margin-bottom:24px}
-        .template-print-logo{width:66px;height:66px;border:2px solid #244a60;border-radius:12px;display:grid;place-items:center;font-weight:bold;color:#244a60}
+        .template-print-header img{width:68px;height:68px;object-fit:contain}.template-print-header>span{font-size:8pt;color:#b45309}
         .template-print-header strong,.template-print-header span{display:block}
         .template-print-header span{font-size:9pt;color:#475569}
         .template-print-title{text-align:center;margin:22px 0}
@@ -144,8 +167,7 @@ export default function DocumentTemplatePage() {
         .template-print-field strong{font-size:10pt}
         .template-print-field p{white-space:pre-wrap;margin:4px 0 0;min-height:18px}
         .template-print-date{text-align:right;margin-top:30px}
-        .template-print-signatures{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:60px;text-align:center;font-size:10pt}
-        .template-print-signatures span{display:block;font-size:9pt;margin-top:6px}
+        .template-print-signatures{margin-top:45px;break-inside:avoid}.template-print-signatures h2{font-size:11pt;text-align:center}.template-print-signature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px;margin-top:30px}.template-print-signature{text-align:center;display:flex;flex-direction:column;align-items:center;break-inside:avoid}.template-print-signature span{width:90%;border-top:1px solid #334155;margin-bottom:7px}.template-print-signature strong{font-size:10pt}.template-print-signature small{font-size:9pt;color:#475569;margin-top:3px}
         .template-print-note{font-size:8pt;color:#64748b;border-top:1px solid #cbd5e1;padding-top:8px;margin-top:35px}
       }
     `}</style>

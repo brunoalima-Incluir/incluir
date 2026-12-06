@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
-type Student = { id: string; full_name: string; registration_code: string | null; grade: string | null; eligibility_status: string; support_level: string | null };
+type Student = { id: string; full_name: string; registration_code: string | null; grade: string | null; eligibility_status: string; support_level: string | null; class_id?: string | null };
+type School = { id:string; name:string; code:string|null; address:string|null; phone:string|null; email:string|null; logo_path:string|null };
 type DocumentRecord = { id: string; file_path: string; file_name: string; mime_type: string; file_size: number; category: string; created_at: string };
 const categories = [
   { value: 'foto', label: 'Foto do estudante' },
@@ -21,6 +22,8 @@ export default function StudentDetailsPage() {
   const params = useParams<{ id: string }>();
   const studentId = params.id;
   const [student, setStudent] = useState<Student | null>(null);
+  const [school, setSchool] = useState<School | null>(null);
+  const [schoolLogoUrl, setSchoolLogoUrl] = useState('');
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -81,14 +84,31 @@ export default function StudentDetailsPage() {
     setError('');
     const supabase = createClient();
     const [studentResult, documentsResult] = await Promise.all([
-      supabase.from('students').select('id, full_name, registration_code, grade, eligibility_status, support_level').eq('id', studentId).single(),
+      supabase.from('students').select('id, full_name, registration_code, grade, eligibility_status, support_level, class_id').eq('id', studentId).single(),
       supabase.from('student_documents').select('id, file_path, file_name, mime_type, file_size, category, created_at').eq('student_id', studentId).order('created_at', { ascending: false }),
     ]);
     if (studentResult.error || !studentResult.data) {
       setError('Não foi possível localizar este cadastro ou você não tem permissão para acessá-lo.');
       setStudent(null);
     } else {
-      setStudent(studentResult.data as Student);
+      const currentStudent = studentResult.data as Student;
+      setStudent(currentStudent);
+      const [classResult, schoolsResult] = await Promise.all([
+        currentStudent.class_id ? supabase.from('classes').select('school_id').eq('id', currentStudent.class_id).maybeSingle() : Promise.resolve({data:null,error:null}),
+        supabase.from('schools').select('id,name,code,address,phone,email,logo_path').order('created_at', {ascending:true}),
+      ]);
+      const linkedSchoolId = classResult.data?.school_id;
+      const schoolRows = (schoolsResult.data ?? []) as School[];
+      const selectedSchool = linkedSchoolId
+        ? schoolRows.find(item => item.id === linkedSchoolId) ?? null
+        : schoolRows.length === 1 ? schoolRows[0] : null;
+      setSchool(selectedSchool);
+      if (selectedSchool?.logo_path) {
+        const {data: logoData} = await supabase.storage.from('student-files').createSignedUrl(selectedSchool.logo_path, 3600);
+        setSchoolLogoUrl(logoData?.signedUrl ?? '');
+      } else {
+        setSchoolLogoUrl('');
+      }
     }
     if (documentsResult.error) {
       setError('Não foi possível carregar a lista de documentos.');
@@ -151,6 +171,15 @@ export default function StudentDetailsPage() {
     await loadData();
   }
 
+  function exportStudentRecord() {
+    if (timelineLoading || timelineWarning) {
+      setError('Aguarde o carregamento do histórico e confira se todos os registros foram consultados antes de gerar o PDF.');
+      return;
+    }
+    setError('');
+    window.print();
+  }
+
   async function openDocument(path: string) {
     const supabase = createClient();
     const { data, error: signedError } = await supabase.storage.from('student-files').createSignedUrl(path, 60);
@@ -208,6 +237,21 @@ export default function StudentDetailsPage() {
           </div>
         </section>
         <section className="student-timeline-panel">
+          <div className="student-report-toolbar"><div><span className="students-eyebrow">DOCUMENTO INSTITUCIONAL</span><p>Exportação do prontuário com identificação da unidade escolar.</p></div><button type="button" className="students-primary-button" onClick={exportStudentRecord}>Gerar PDF do prontuário</button></div>
+          <div className="student-report-print">
+            <header className="student-report-header">
+              {schoolLogoUrl ? <img src={schoolLogoUrl} alt="Logotipo institucional" /> : <div className="student-report-logo-placeholder">LOGOTIPO<br/>DA ESCOLA</div>}
+              <div className="student-report-school">
+                <strong>{school?.name || 'Unidade escolar não identificada'}</strong>
+                {school?.code && <span>Código: {school.code}</span>}
+                {school?.address && <span>{school.address}</span>}
+                {(school?.phone || school?.email) && <span>{[school.phone,school.email].filter(Boolean).join(' · ')}</span>}
+                <b>PRONTUÁRIO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</b>
+              </div>
+            </header>
+            <div className="student-report-title"><h2>Relatório cronológico do prontuário</h2><p>Documento emitido em {new Date().toLocaleDateString('pt-BR')}</p></div>
+            <div className="student-report-student"><strong>Estudante: {student.full_name}</strong><span>RA: {student.registration_code || 'Não informado'}</span><span>Ano/série: {student.grade || 'Não informado'}</span></div>
+          </div>
           <div className="students-list-heading"><div><span className="students-eyebrow">HISTÓRICO DO ACOMPANHAMENTO</span><h2>Linha do tempo do prontuário</h2><p>Registros pedagógicos organizados do mais recente para o mais antigo.</p></div><span className="student-form-note">{timeline.length} {timeline.length === 1 ? 'registro' : 'registros'}</span></div>
           {timelineWarning && <p className="students-alert students-alert-error" role="status">{timelineWarning}</p>}
           {timelineLoading ? <div className="students-empty">Carregando histórico…</div> : timeline.length === 0 ? <div className="students-empty"><strong>Nenhum registro encontrado</strong><p>Quando houver registros de AEE, Ensino Colaborativo ou instrumentos pedagógicos, eles aparecerão aqui.</p></div> : <ol className="student-timeline-list">{timeline.map((event) => <li className="student-timeline-item" key={event.type + event.id}><span className="student-timeline-dot" aria-hidden="true" /><div className="student-timeline-content"><div className="student-timeline-meta"><strong>{event.type}</strong><time dateTime={event.date}>{new Date(event.date).toLocaleDateString('pt-BR')}</time></div><h3>{event.title}</h3><p>{event.detail}</p><div className="student-timeline-bottom"><span>{event.status.replaceAll('_',' ')}</span><Link href={event.href}>Abrir registro →</Link></div></div></li>)}</ol>}

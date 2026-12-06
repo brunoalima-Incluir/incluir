@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import DocumentSigners from '@/components/DocumentSigners';
 
 type Row = Record<string, unknown>;
 type School = { name:string; code:string|null; address:string|null; phone:string|null; email:string|null; logo_path:string|null };
@@ -68,6 +69,7 @@ export default function DigitalAeeRecordPage() {
   const [logoUrl,setLogoUrl] = useState('');
   const [loading,setLoading] = useState(true);
   const [warning,setWarning] = useState('');
+  const [selectedSigners,setSelectedSigners] = useState<{id:string;full_name:string;role:string|null}[]>([]);
 
   const load = useCallback(async()=>{
     setLoading(true); setWarning('');
@@ -115,6 +117,7 @@ export default function DigitalAeeRecordPage() {
     {loading ? <section className="students-list-panel"><div className="students-empty">Organizando o prontuário digital…</div></section> : !student ? <section className="students-list-panel"><div className="students-empty"><strong>Cadastro não encontrado</strong><Link href="/estudantes">Voltar aos estudantes</Link></div></section> : <>
       <section className="aee-dossier-actions no-print"><div><span className="students-eyebrow">DOSSIÊ INDIVIDUAL · EDUCAÇÃO ESPECIAL</span><h1>Prontuário Digital AEE</h1><p>Visão consolidada dos registros pedagógicos vinculados ao estudante.</p></div><button className="students-primary-button" type="button" onClick={()=>window.print()}>Imprimir / Salvar PDF</button></section>
       {warning&&<p className="students-alert students-alert-error no-print" role="status">{warning}</p>}
+      <section className="no-print"><DocumentSigners documentId={student.id} documentType="prontuario" onChange={setSelectedSigners}/></section>
       <article className="aee-dossier-sheet">
         <header className="aee-dossier-school">
           {logoUrl&&<img src={logoUrl} alt="Logotipo da unidade escolar"/>}
@@ -160,6 +163,7 @@ export default function DigitalAeeRecordPage() {
             </section>;
           })}
         </section>
+        <section className="aee-dossier-signatures"><h3>Responsáveis e assinaturas</h3><div>{selectedSigners.length ? selectedSigners.map(person=><div className="aee-dossier-signature" key={person.id}><span></span><strong>{person.full_name}</strong><small>{person.role || 'Função não informada'}</small></div>) : <p>Responsáveis não selecionados.</p>}</div></section>
         <footer className="aee-dossier-footer"><p>Documento consolidado a partir dos registros existentes na INCLUir na data de emissão. A ausência de informação nesta impressão não significa ausência de necessidade ou de acompanhamento.</p><span>INCLUir · Prontuário Digital AEE</span></footer>
       </article>
     </>}
@@ -170,9 +174,10 @@ export default function DigitalAeeRecordPage() {
       .aee-dossier-sheet section{margin:20px 0}.aee-dossier-sheet h3{font-size:15px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid #dce5e8;color:#174e55}.aee-dossier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.aee-dossier-grid div{display:grid;gap:4px}.aee-dossier-grid small{font-size:10px;color:#64748b}.aee-dossier-grid strong{font-size:12px}.aee-dossier-note,.aee-dossier-empty{font-size:11px;color:#64748b}.aee-dossier-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.aee-dossier-counts div{padding:12px;background:#f1f6f6;border-radius:8px;display:grid;gap:3px}.aee-dossier-counts strong{font-size:22px}.aee-dossier-counts span{font-size:11px;color:#526873}
       .aee-dossier-documents ul{padding-left:18px}.aee-dossier-documents li{padding:6px 0;font-size:12px}.aee-dossier-documents li span{display:block;color:#64748b;font-size:10px}
       .aee-dossier-record-section{margin:22px 0!important;break-inside:auto}.aee-dossier-record-section h4{font-size:14px;margin:0 0 4px;color:#174e55}.aee-dossier-record-section>p{font-size:11px;color:#64748b;margin:0 0 10px}.aee-dossier-record{border:1px solid #e1e8ea;border-radius:8px;padding:12px;margin:10px 0;break-inside:avoid}.aee-dossier-record-head{display:flex;justify-content:space-between;font-size:11px;padding-bottom:8px;border-bottom:1px solid #e7edef}.aee-dossier-record-head span{color:#64748b}.aee-dossier-record dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0}.aee-dossier-record dl div{min-width:0}.aee-dossier-record dt{font-size:10px;color:#64748b;margin-bottom:3px}.aee-dossier-record dd{font-size:11px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+      .aee-dossier-signatures{margin-top:28px;break-inside:avoid}.aee-dossier-signatures>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 24px;margin-top:28px}.aee-dossier-signature{display:flex;flex-direction:column;align-items:center;text-align:center;break-inside:avoid}.aee-dossier-signature span{width:90%;border-top:1px solid #334155;margin-bottom:7px}.aee-dossier-signature strong{font-size:11px}.aee-dossier-signature small{font-size:10px;color:#64748b;margin-top:3px}
       .aee-dossier-footer{border-top:1px solid #dce5e8;padding-top:14px;margin-top:24px;font-size:10px;color:#64748b}.aee-dossier-footer span{font-weight:700;color:#174e55}
       @media(max-width:700px){.aee-dossier-actions{align-items:flex-start;flex-direction:column}.aee-dossier-sheet{padding:18px}.aee-dossier-grid,.aee-dossier-record dl{grid-template-columns:1fr}.aee-dossier-school{align-items:flex-start;flex-wrap:wrap}.aee-dossier-brand{width:100%;text-align:left}}
-      @media print{@page{size:A4;margin:14mm}.students-page.aee-dossier-page{padding:0!important;background:#fff!important}.aee-dossier-page .no-print{display:none!important}.aee-dossier-sheet{max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}.aee-dossier-sheet section{break-inside:auto}.aee-dossier-record{break-inside:avoid}.aee-dossier-record-section h4{break-after:avoid}.aee-dossier-school{break-inside:avoid}.aee-dossier-footer{break-inside:avoid}}
+      @media print{@page{size:A4;margin:14mm}.students-page.aee-dossier-page{padding:0!important;background:#fff!important}.aee-dossier-page .no-print{display:none!important}.aee-dossier-sheet{max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none}.aee-dossier-sheet section{break-inside:auto}.aee-dossier-record{break-inside:avoid}.aee-dossier-record-section h4{break-after:avoid} .aee-dossier-school{break-inside:avoid}.aee-dossier-signatures{break-inside:avoid}.aee-dossier-footer{break-inside:avoid}}
     `}</style>
   </main>;
 }

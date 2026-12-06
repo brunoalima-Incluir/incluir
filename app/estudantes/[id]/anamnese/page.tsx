@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import DocumentSigners from '@/components/DocumentSigners';
 
 type Student = { id: string; full_name: string; grade: string | null; registration_code: string | null; class_id: string | null };
 type SchoolBrand = { name: string; code: string | null; address: string | null; phone: string | null; email: string | null; logoUrl: string | null };
@@ -54,6 +55,8 @@ export default function AnamnesisPage() {
   const [student, setStudent] = useState<Student | null>(null);
   const [schoolBrand, setSchoolBrand] = useState<SchoolBrand | null>(null);
   const [form, setForm] = useState<FormData>(emptyForm);
+  const [recordId, setRecordId] = useState<string | null>(null);
+  const [selectedSigners, setSelectedSigners] = useState<{id:string;full_name:string;role:string|null}[]>([]);
   const [status, setStatus] = useState<'em_preenchimento' | 'concluida'>('em_preenchimento');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -93,6 +96,7 @@ export default function AnamnesisPage() {
     if (recordError) {
       setError('Não foi possível carregar a anamnese.');
     } else if (record) {
+      setRecordId(record.id);
       const nextForm = { ...emptyForm };
       (Object.keys(nextForm) as (keyof FormData)[]).forEach((key) => {
         nextForm[key] = record[key] ?? '';
@@ -120,19 +124,20 @@ export default function AnamnesisPage() {
       setSaving(false);
       return;
     }
-    const { error: saveError } = await supabase.from('anamnesis_records').upsert({
+    const { data: savedRecord, error: saveError } = await supabase.from('anamnesis_records').upsert({
       owner_id: authData.user.id,
       student_id: student.id,
       ...form,
       interview_date: form.interview_date || null,
       status: nextStatus,
       updated_at: new Date().toISOString(),
-    }, { onConflict: 'student_id' });
+    }, { onConflict: 'student_id' }).select('id').single();
     if (saveError) {
       setError('Não foi possível salvar a anamnese. Confira os dados e tente novamente.');
       setSaving(false);
       return;
     }
+    setRecordId(savedRecord.id);
     setStatus(nextStatus);
     setMessage(nextStatus === 'concluida' ? 'Anamnese marcada como concluída.' : 'Rascunho salvo com sucesso.');
     setSaving(false);
@@ -180,12 +185,14 @@ export default function AnamnesisPage() {
             </section>;
           })}
           <p className="print-document-note">Documento de registro pedagógico. As informações apresentadas correspondem aos relatos registrados, sem finalidade diagnóstica.</p>
+          <section className="print-signatures"><h2>Responsáveis e assinaturas</h2><div className="print-signature-grid">{selectedSigners.length ? selectedSigners.map(person=><div className="print-signature" key={person.id}><span className="print-signature-line"/><strong>{person.full_name}</strong><small>{person.role||'Profissional responsável'}</small></div>) : <p>Responsáveis não selecionados.</p>}</div></section>
           <footer className="print-document-footer"><span>INCLUir · Gestão da Educação Especial</span><span>Emitido em {new Date().toLocaleDateString('pt-BR')}</span></footer>
         </article>
         <form className="anamnesis-form" onSubmit={handleSubmit}>
           <section className="anamnesis-meta">
             <label className="student-field">Data da entrevista<input type="date" value={form.interview_date} onChange={(event) => updateField('interview_date', event.target.value)} /></label>
           </section>
+          <DocumentSigners documentId={recordId} documentType="anamnese" onChange={setSelectedSigners}/>
           {sections.map((section) => <section className="anamnesis-section" key={section.title}>
             <div className="anamnesis-section-heading"><h2>{section.title}</h2><p>{section.description}</p></div>
             <div className="anamnesis-fields">{section.fields.map((field) => <label className="student-field" key={field.key}>{field.label}{field.type === 'select' ? <select value={form[field.key]} onChange={(event) => updateField(field.key, event.target.value)}><option value="">Selecione uma opção</option>{(field.options || []).map((option) => <option key={option} value={option}>{option}</option>)}</select> : <textarea rows={4} value={form[field.key]} onChange={(event) => updateField(field.key, event.target.value)} placeholder={field.placeholder} />}</label>)}</div>

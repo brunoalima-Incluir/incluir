@@ -18,6 +18,7 @@ const instruments: Record<string, Instrument> = {
     statuses: [{value:'em_andamento',label:'Em andamento'},{value:'aguardando_informacoes',label:'Aguardando informações'},{value:'concluido',label:'Concluído'}],
     sections: [
       {title:'I - Das informações gerais do estudante',description:'Dados pessoais, escolares, familiares e de contato. Os dados já cadastrados são sugeridos quando disponíveis e podem ser complementados.',fields:[
+        {key:'study_date',label:'Data do Estudo de Caso',placeholder:'',type:'date'},
         {key:'student_name',label:'Nome do estudante',placeholder:'Nome completo'},
         {key:'birth_date',label:'Data de nascimento',placeholder:'',type:'date'},
         {key:'age',label:'Idade',placeholder:'Idade na data do estudo'},
@@ -60,13 +61,20 @@ const instruments: Record<string, Instrument> = {
         {key:'family_future_expectations',label:'Quais são as expectativas em relação ao futuro profissional e à inserção no mundo do trabalho?',placeholder:'Expectativas relatadas.'},
         {key:'family_emotional_regulation',label:'Como a família percebe as reações diante de frustração, cansaço ou mudanças na rotina? Quais estratégias utiliza?',placeholder:'Relato da família, com exemplos quando disponíveis.'},
         {key:'family_daily_needs',label:'A família informa particularidades sobre alimentação, higiene, comunicação, habilidades sociais ou outras áreas do cotidiano?',placeholder:'Registre somente as informações compartilhadas.'},
-        {key:'clinical_followups',label:'O estudante realiza acompanhamento clínico ou terapêutico? Especifique especialidade, profissional, contato, local, horário e dias da semana.',placeholder:'Acompanhamentos informados pela família. Se não houver informação, deixe em branco.'},
+        {key:'clinical_followups',label:'O estudante realiza acompanhamento clínico ou terapêutico?',placeholder:'Registre se a família informou acompanhamento. Não presuma.'},
+        {key:'clinical_specialty',label:'Especialidade',placeholder:'Especialidade informada pela família'},
+        {key:'clinical_professional',label:'Profissional',placeholder:'Nome do profissional, se informado'},
+        {key:'clinical_contact',label:'Contato do profissional',placeholder:'Telefone ou outro contato informado'},
+        {key:'clinical_location',label:'Local do acompanhamento',placeholder:'Clínica, serviço ou local informado'},
+        {key:'clinical_schedule',label:'Horário',placeholder:'Horário informado'},
+        {key:'clinical_days',label:'Dias da semana / frequência',placeholder:'Dias e frequência informados pela família'},
         {key:'school_may_contact_professionals',label:'A escola poderá contatar os profissionais que acompanham o estudante?',placeholder:'Selecione',type:'select',options:['Sim','Não','Não informado']},
         {key:'school_contact_professionals_details',label:'Especificar / se não, justificar',placeholder:'Registre condições ou justificativa informada.'},
         {key:'professional_contact_email',label:'E-mail para contato',placeholder:'E-mail informado pela família'}
       ]},
       {title:'VI - Informações coletadas pelo Professor Especializado da Educação Especial durante o Estudo de Caso',description:'Registre observações pedagógicas, evidências e informações coletadas. Não substitua este levantamento por diagnóstico clínico.',fields:[
-        {key:'literacy_proficiency',label:'Nível de proficiência em leitura e escrita',placeholder:'Descreva o que o estudante realiza, em quais situações e com quais apoios. Considere pré-silábico, silábico, silábico-alfabético ou alfabético, quando pertinente.'},
+        {key:'literacy_stage',label:'Estágio do processo de alfabetização, quando pertinente',placeholder:'Selecione',type:'select',options:['Pré-silábico','Silábico','Silábico-alfabético','Alfabético','Não se aplica / não avaliado','Ainda não há evidências suficientes']},
+        {key:'literacy_proficiency',label:'Proficiência em leitura e escrita – descrição pedagógica',placeholder:'Descreva o que o estudante realiza, em quais situações e com quais apoios. Registre evidências, sem inferências.'},
         {key:'math_proficiency',label:'Conhecimentos e habilidades matemáticas',placeholder:'Registre conhecimentos observados: contagem, reconhecimento numérico, relações, operações, resolução de situações-problema e apoios utilizados.'},
         {key:'motor_development',label:'Especificidades relacionadas ao desenvolvimento motor (coordenação fina ou ampla)',placeholder:'Descreva observações e implicações para o acesso às atividades, quando houver.'},
         {key:'communication_profile',label:'Como o estudante se comunica? Utiliza fala, gestos, comunicação alternativa ou outra forma?',placeholder:'Descreva formas de comunicação, situações de maior facilidade/dificuldade e recursos utilizados.'},

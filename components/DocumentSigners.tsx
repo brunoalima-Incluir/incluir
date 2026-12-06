@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 
 type Staff = { id: string; full_name: string; role: string | null };
-type Props = { documentId: string | null; documentType: string; onChange: (people: Staff[]) => void };
+type Props = { documentId: string | null; documentType: string; onChange?: (people: Staff[]) => void };
 
 export default function DocumentSigners({ documentId, documentType, onChange }: Props) {
   const [staff, setStaff] = useState<Staff[]>([]);
@@ -27,7 +27,7 @@ export default function DocumentSigners({ documentId, documentType, onChange }: 
     const ids = (signerResult.data ?? []).map((row: {staff_id:string}) => row.staff_id);
     setStaff(people);
     setSelected(ids);
-    onChange(ids.map(id => people.find(person => person.id === id)).filter((person): person is Staff => Boolean(person)));
+    onChange?.(ids.map(id => people.find(person => person.id === id)).filter((person): person is Staff => Boolean(person)));
     setLoading(false);
   }, [documentId, documentType, onChange, supabase]);
 
@@ -49,7 +49,7 @@ export default function DocumentSigners({ documentId, documentType, onChange }: 
       const { error: insertError } = await supabase.from('document_signers').insert(rows);
       if (insertError) { setError('Não foi possível salvar a seleção de responsáveis.'); setSaving(false); return; }
     }
-    onChange(selected.map(id => staff.find(person => person.id === id)).filter((person): person is Staff => Boolean(person)));
+    onChange?.(selected.map(id => staff.find(person => person.id === id)).filter((person): person is Staff => Boolean(person)));
     setSaving(false);
   }
 

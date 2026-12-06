@@ -13,6 +13,7 @@ type Student = {
   registration_code: string | null;
   grade: string | null;
   eligibility_status: 'elegivel' | 'em_investigacao' | 'nao_informado';
+  diagnostic_hypothesis: string | null;
   support_level: string | null;
   active: boolean;
 };
@@ -45,6 +46,7 @@ export default function StudentsPage() {
   const [classId, setClassId] = useState('');
   const [grade, setGrade] = useState('');
   const [eligibilityStatus, setEligibilityStatus] = useState<Student['eligibility_status']>('em_investigacao');
+  const [diagnosticHypothesis, setDiagnosticHypothesis] = useState('');
   const [supportLevel, setSupportLevel] = useState('');
 
   const loadStudents = useCallback(async () => {
@@ -52,7 +54,7 @@ export default function StudentsPage() {
     setError('');
     const supabase = createClient();
     const [studentResult, classResult, caseResult, paeeResult, peiResult] = await Promise.all([
-      supabase.from('students').select('id, class_id, full_name, registration_code, grade, eligibility_status, support_level, active').eq('active', true).order('full_name', { ascending: true }),
+      supabase.from('students').select('id, class_id, full_name, registration_code, grade, eligibility_status, diagnostic_hypothesis, support_level, active').eq('active', true).order('full_name', { ascending: true }),
       supabase.from('classes').select('id, name, grade').order('name'),
       supabase.from('case_studies').select('student_id,status,updated_at').order('updated_at',{ascending:false}),
       supabase.from('paee_records').select('student_id,status,updated_at,review_date').order('updated_at',{ascending:false}),
@@ -133,6 +135,7 @@ export default function StudentsPage() {
       class_id: classId || null,
       grade: grade.trim() || null,
       eligibility_status: eligibilityStatus,
+      diagnostic_hypothesis: diagnosticHypothesis || null,
       support_level: supportLevel.trim() || null,
     });
 
@@ -147,6 +150,7 @@ export default function StudentsPage() {
     setClassId('');
     setGrade('');
     setEligibilityStatus('em_investigacao');
+    setDiagnosticHypothesis('');
     setSupportLevel('');
     setShowForm(false);
     setSuccess('Cadastro salvo com sucesso.');
@@ -232,7 +236,8 @@ export default function StudentsPage() {
             <label className="student-field">RA / Registro<input value={registrationCode} onChange={(event) => setRegistrationCode(event.target.value)} placeholder="Número de registro" /></label>
             <label className="student-field">Turma<select value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">Não vinculada</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name}{item.grade ? " · " + item.grade : ""}</option>)}</select></label>
             <label className="student-field">Ano / Série<input value={grade} onChange={(event) => setGrade(event.target.value)} placeholder="Ex.: 2º ano A" /></label>
-            <label className="student-field">Situação de elegibilidade<select value={eligibilityStatus} onChange={(event) => setEligibilityStatus(event.target.value as Student['eligibility_status'])}><option value="em_investigacao">Em investigação</option><option value="elegivel">Elegível</option><option value="nao_informado">Não informado</option></select></label>
+            <label className="student-field">Situação de elegibilidade<select value={eligibilityStatus} onChange={(event) => setEligibilityStatus(event.target.value as Student['eligibility_status'])}><option value="nao_informado">Não informado</option><option value="em_investigacao">Em investigação</option><option value="elegivel">Elegível</option></select><small>Classificação do acompanhamento na Educação Especial.</small></label>
+            <label className="student-field">HD / condição informada<select value={diagnosticHypothesis} onChange={(event) => setDiagnosticHypothesis(event.target.value)}><option value="">Não informada</option><option value="TEA">Transtorno do Espectro Autista (TEA)</option><option value="Deficiência intelectual">Deficiência intelectual</option><option value="Deficiência física">Deficiência física</option><option value="Deficiência visual">Deficiência visual</option><option value="Deficiência auditiva / surdez">Deficiência auditiva / surdez</option><option value="Deficiência múltipla">Deficiência múltipla</option><option value="Surdocegueira">Surdocegueira</option><option value="Altas habilidades / superdotação">Altas habilidades / superdotação</option><option value="Outra hipótese / condição">Outra hipótese / condição (detalhar nas observações)</option></select><small>Registrar somente informação documentada ou compartilhada; não equivale a diagnóstico.</small></label>
             <label className="student-field">Nível de apoio<input value={supportLevel} onChange={(event) => setSupportLevel(event.target.value)} placeholder="Ex.: Nível 1, 2 ou 3" /></label>
           </div>
           <div className="student-form-actions"><button className="students-secondary-button" type="button" onClick={() => setShowForm(false)}>Cancelar</button><button className="students-primary-button" type="submit" disabled={saving}>{saving ? 'Salvando…' : 'Salvar cadastro'}</button></div>
@@ -252,8 +257,8 @@ export default function StudentsPage() {
         ) : (
           <div className="students-table-wrap">
             <table className="students-table">
-              <thead><tr><th>Estudante</th><th>RA / Registro</th><th>Ano / Série</th><th>Turma</th><th>Elegibilidade</th><th>Nível de apoio</th></tr></thead>
-              <tbody>{filteredStudents.map((student) => <tr key={student.id}><td><Link className="student-name-link" href={`/estudantes/${student.id}`}><strong>{student.full_name}</strong><span>Ver cadastro →</span></Link></td><td>{student.registration_code || '—'}</td><td>{student.grade || '—'}</td><td>{classes.find((item) => item.id === student.class_id)?.name || '—'}</td><td><span className={`student-status student-status-${student.eligibility_status}`}>{statusLabels[student.eligibility_status]}</span></td><td>{student.support_level || '—'}</td></tr>)}</tbody>
+              <thead><tr><th>Estudante</th><th>RA / Registro</th><th>Ano / Série</th><th>Turma</th><th>Elegibilidade</th><th>HD / condição informada</th><th>Nível de apoio</th></tr></thead>
+              <tbody>{filteredStudents.map((student) => <tr key={student.id}><td><Link className="student-name-link" href={`/estudantes/${student.id}`}><strong>{student.full_name}</strong><span>Ver cadastro →</span></Link></td><td>{student.registration_code || '—'}</td><td>{student.grade || '—'}</td><td>{classes.find((item) => item.id === student.class_id)?.name || '—'}</td><td><span className={`student-status student-status-${student.eligibility_status}`}>{statusLabels[student.eligibility_status]}</span></td><td>{student.diagnostic_hypothesis || '—'}</td><td>{student.support_level || '—'}</td></tr>)}</tbody>
             </table>
           </div>
         )}

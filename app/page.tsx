@@ -127,6 +127,7 @@ export default function Home() {
         <Link className="nav-item" href="/documentos">▣ <span>Documentos</span></Link>
         <Link className="nav-item" href="/configuracoes">⚙ <span>Configurações</span></Link>
         <a className="nav-item" href="#indicadores">▤ <span>Indicadores</span></a>
+        <a className="nav-item" href="#fluxo-documental">✓ <span>Fluxo documental</span></a>
         <a className="nav-item" href="#documentos">▧ <span>Documentos e PDFs</span></a>
         <div className="sidebar-note"><span className="note-dot"/> Ambiente de desenvolvimento<br/><small>Utilize somente dados fictícios.</small></div>
       </aside>

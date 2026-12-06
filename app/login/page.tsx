@@ -115,7 +115,7 @@ export default function LoginPage() {
             <h1>Cada criança aprende de um jeito. <em>Todo jeito importa.</em></h1>
             <p>Um ambiente para planejar, registrar e acompanhar práticas inclusivas, com recursos de acessibilidade, tecnologia assistiva e respeito às singularidades.</p>
           </div>
-          <LearningSpaceIllustration />
+          <img className="learning-illustration" src="/sala-recursos-incluir.svg" alt="Sala de recursos multifuncionais com crianças usando comunicação alternativa e tecnologia assistiva, acompanhadas por uma educadora" />
           <div className="story-values">
             <span>Acolher</span><b>•</b><span>Acessibilizar</span><b>•</b><span>Incluir</span>
           </div>

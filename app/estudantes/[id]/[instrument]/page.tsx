@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
-type SchoolBrand = { name: string; address: string | null; phone: string | null; email: string | null; logoUrl: string | null };
+type SchoolBrand = { name: string; code: string | null; address: string | null; phone: string | null; email: string | null; logoUrl: string | null };
 type Field = { key: string; label: string; placeholder: string; type?: 'date' | 'text'; required?: boolean };
 type Section = { title: string; description: string; fields: Field[] };
 type Instrument = { title: string; subtitle: string; table: 'case_studies' | 'paee_records' | 'pei_records' | 'circumstantial_reports' | 'referral_records'; statusKey: string; statuses: { value: string; label: string }[]; sections: Section[]; note: string };
@@ -144,7 +144,7 @@ export default function StudentInstrumentPage() {
   const router = useRouter();
   const studentId = params.id;
   const instrument = instruments[params.instrument];
-  const [student,setStudent] = useState<{id:string;full_name:string;grade:string|null;registration_code:string|null}|null>(null);
+  const [student,setStudent] = useState<{id:string;full_name:string;grade:string|null;registration_code:string|null;class_id:string|null}|null>(null);
   const [schoolBrand,setSchoolBrand] = useState<SchoolBrand|null>(null);
   const [values,setValues] = useState<Record<string,string>>({});
   const [status,setStatus] = useState('');
@@ -160,19 +160,25 @@ export default function StudentInstrumentPage() {
     setLoading(true);setError('');
     const supabase=createClient();
     const [studentResult,recordResult,schoolResult]=await Promise.all([
-      supabase.from('students').select('id,full_name,grade,registration_code').eq('id',studentId).maybeSingle(),
+      supabase.from('students').select('id,full_name,grade,registration_code,class_id').eq('id',studentId).maybeSingle(),
       supabase.from(instrument.table).select('*').eq('student_id',studentId).order('created_at',{ascending:false}).limit(1).maybeSingle(),
-      supabase.from('schools').select('name,address,phone,email,logo_path').limit(1).maybeSingle()
     ]);
     if(studentResult.error||!studentResult.data){setError('Não foi possível localizar o estudante.');setStudent(null);setLoading(false);return;}
     setStudent(studentResult.data);
-    if(schoolResult.data){
+    const [classResult, schoolsResult] = await Promise.all([
+      studentResult.data.class_id ? supabase.from('classes').select('school_id').eq('id',studentResult.data.class_id).maybeSingle() : Promise.resolve({data:null,error:null}),
+      supabase.from('schools').select('id,name,code,address,phone,email,logo_path').order('created_at',{ascending:true})
+    ]);
+    const schoolRows = schoolsResult.data ?? [];
+    const linkedSchoolId = classResult.data?.school_id;
+    const selectedSchool = linkedSchoolId ? schoolRows.find(item=>item.id===linkedSchoolId) : schoolRows.length===1 ? schoolRows[0] : null;
+    if(selectedSchool){
       let logoUrl:string|null=null;
-      if(schoolResult.data.logo_path){
-        const {data:signedLogo}=await supabase.storage.from('student-files').createSignedUrl(schoolResult.data.logo_path,3600);
+      if(selectedSchool.logo_path){
+        const {data:signedLogo}=await supabase.storage.from('student-files').createSignedUrl(selectedSchool.logo_path,3600);
         logoUrl=signedLogo?.signedUrl??null;
       }
-      setSchoolBrand({name:schoolResult.data.name,address:schoolResult.data.address,phone:schoolResult.data.phone,email:schoolResult.data.email,logoUrl});
+      setSchoolBrand({name:selectedSchool.name,code:selectedSchool.code,address:selectedSchool.address,phone:selectedSchool.phone,email:selectedSchool.email,logoUrl});
     }else setSchoolBrand(null);
     const next:Record<string,string>={};
     fields.forEach(field=>{next[field.key]='';});
@@ -214,7 +220,7 @@ export default function StudentInstrumentPage() {
       <section className="students-heading"><div><span className="students-eyebrow">PRONTUÁRIO PEDAGÓGICO</span><h1>{instrument.title}</h1><p>{student.full_name} · {student.grade||'Ano/série não informado'} · RA: {student.registration_code||'Não informado'}</p></div><div className="anamnesis-heading-actions"><span className="student-status student-status-em_investigacao">{instrument.statuses.find(item=>item.value===status)?.label||'Em elaboração'}</span><button className="students-secondary-button print-action" type="button" onClick={printDocument}>Gerar PDF / Imprimir</button></div></section>
       <div className="anamnesis-intro"><strong>{instrument.title}</strong><p>{instrument.subtitle}</p><p>{instrument.note}</p></div>
       <article className="print-document" aria-label="Documento para impressão">
-        <header className="print-document-header">{schoolBrand?.logoUrl?<img className="print-school-logo" src={schoolBrand.logoUrl} alt="Logotipo institucional"/>:<div className="print-document-brand">INCLUir</div>}<div><strong>REGISTRO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</strong><span>{schoolBrand?.name||"INCLUir · Gestão da Educação Especial"}</span>{schoolBrand?.address&&<span>{schoolBrand.address}</span>}{schoolBrand?.phone&&<span>Telefone: {schoolBrand.phone}</span>}{schoolBrand?.email&&<span>{schoolBrand.email}</span>}<span>{instrument.title}</span></div></header>
+        <header className="print-document-header">{schoolBrand?.logoUrl?<img className="print-school-logo" src={schoolBrand.logoUrl} alt="Logotipo institucional"/>:<div className="print-document-brand">INCLUir</div>}<div><strong>REGISTRO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</strong><span>{schoolBrand?.name||"Unidade escolar não identificada"}</span>{schoolBrand?.code&&<span>Código: {schoolBrand.code}</span>}{schoolBrand?.address&&<span>{schoolBrand.address}</span>}{schoolBrand?.phone&&<span>Telefone: {schoolBrand.phone}</span>}{schoolBrand?.email&&<span>{schoolBrand.email}</span>}<span>{instrument.title}</span></div></header>
         <section className="print-student-identification"><h2>Identificação do estudante</h2><p><strong>Estudante:</strong> {student.full_name}</p><p><strong>Ano / Série:</strong> {student.grade||'Não informado'} <strong>RA:</strong> {student.registration_code||'Não informado'}</p><p><strong>Situação:</strong> {instrument.statuses.find(item=>item.value===status)?.label||status}</p></section>
         {instrument.sections.map(section=><section className="print-anamnesis-section" key={section.title}><h2>{section.title}</h2>{section.fields.filter(field=>values[field.key]?.trim()).map(field=><div className="print-anamnesis-field" key={field.key}><h3>{field.label}</h3><p>{values[field.key]}</p></div>)}</section>)}
         <p className="print-document-note">{instrument.note}</p><footer className="print-document-footer"><span>INCLUir · Gestão da Educação Especial</span><span>Emitido em {new Date().toLocaleDateString('pt-BR')}</span></footer>

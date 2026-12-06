@@ -21,6 +21,45 @@ const categories = [
 const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
 const formatSize = (bytes: number) => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
+function makeDemoPdf(title: string, lines: string[]) {
+  const clean = (value: string) => value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^\\x20-\\x7E]/g, '');
+  const escape = (value: string) => clean(value).replace(/\\\\/g, '\\\\\\\\').replace(/\\(/g, '\\\\(').replace(/\\)/g, '\\\\)');
+  const textLines = [title, 'INCLUir - DOCUMENTO FICTICIO PARA DEMONSTRACAO', 'SEM VALIDADE CLINICA, ESCOLAR OU LEGAL', '', ...lines];
+  const commands = textLines.slice(0, 38).map((line, index) => `BT /F1 ${index === 0 ? 16 : 10} Tf 50 ${790 - index * 19} Td (${escape(line)}) Tj ET`).join('\\n');
+  const stream = commands;
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Length ${new TextEncoder().encode(stream).length} >>\\nstream\\n${stream}\\nendstream`
+  ];
+  let pdf = '%PDF-1.4\\n';
+  const offsets = [0];
+  objects.forEach((object, index) => { offsets.push(new TextEncoder().encode(pdf).length); pdf += `${index + 1} 0 obj\\n${object}\\nendobj\\n`; });
+  const xref = new TextEncoder().encode(pdf).length;
+  pdf += `xref\\n0 ${objects.length + 1}\\n0000000000 65535 f \\n`;
+  offsets.slice(1).forEach((offset) => { pdf += `${String(offset).padStart(10, '0')} 00000 n \\n`; });
+  pdf += `trailer\\n<< /Size ${objects.length + 1} /Root 1 0 R >>\\nstartxref\\n${xref}\\n%%EOF`;
+  return new Blob([pdf], { type: 'application/pdf' });
+}
+
+async function makeDemoAvatar() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><rect width="640" height="640" rx="48" fill="#e8f0ee"/><circle cx="320" cy="250" r="128" fill="#f2c9a5"/><path d="M192 248c0-112 56-170 132-170 86 0 139 65 124 177-31-39-77-60-129-60-45 0-89 19-127 53z" fill="#344b50"/><path d="M105 640c18-158 99-232 215-232s197 74 215 232" fill="#1e5960"/><circle cx="275" cy="260" r="10" fill="#263238"/><circle cx="365" cy="260" r="10" fill="#263238"/><path d="M286 318q34 25 68 0" fill="none" stroke="#9b5d50" stroke-width="9" stroke-linecap="round"/><text x="320" y="590" text-anchor="middle" font-family="Arial" font-size="24" fill="#fff">AVATAR FICTICIO</text></svg>`;
+  const image = new Image();
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  try {
+    image.src = url;
+    await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Falha ao gerar avatar')); });
+    const canvas = document.createElement('canvas');
+    canvas.width = 640; canvas.height = 640;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas indisponivel');
+    context.drawImage(image, 0, 0);
+    return await new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Falha ao gerar PNG')), 'image/png'));
+  } finally { URL.revokeObjectURL(url); }
+}
+
 export default function StudentDetailsPage() {
   const params = useParams<{ id: string }>();
   const studentId = params.id;
@@ -174,6 +213,80 @@ export default function StudentDetailsPage() {
     await loadData();
   }
 
+
+  async function addDemoAttachments() {
+    setError('');
+    setMessage('');
+    setUploading(true);
+    const supabase = createClient();
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) {
+      setError('Sua sessão não foi identificada. Entre novamente na plataforma.');
+      setUploading(false);
+      return;
+    }
+    const files = [
+      { name: 'Caio_Henrique_Avatar_Ficticio.png', category: 'foto', blob: await makeDemoAvatar(), type: 'image/png' },
+      { name: 'Laudo_Demonstrativo_Ficticio_Sem_Validade.pdf', category: 'laudo', type: 'application/pdf', blob: makeDemoPdf('RELATO INTERDISCIPLINAR DEMONSTRATIVO', [
+        'Estudante: Caio Henrique Nogueira (PERSONAGEM FICTICIO)',
+        'Registro: DEMO-2026-001 | Data: 06/12/2026',
+        '',
+        'Este arquivo e um exemplo didatico de preenchimento.',
+        'Nao foi emitido por profissional de saude e nao representa',
+        'avaliacao, diagnostico, laudo medico ou documento oficial.',
+        '',
+        'Situacao ficticia para teste: estudante utiliza comunicacao',
+        'oral e apoio visual; demonstra interesse por mapas e animais.',
+        'Sugestoes ilustrativas: previsibilidade, instrucoes curtas,',
+        'recursos visuais e observacao pedagogica colaborativa.',
+        '',
+        'AVISO: NAO UTILIZAR PARA FINS CLINICOS OU ADMINISTRATIVOS.'
+      ]) },
+      { name: 'Boletim_Demonstrativo_Ficticio_4ano.pdf', category: 'boletim', type: 'application/pdf', blob: makeDemoPdf('BOLETIM ESCOLAR DEMONSTRATIVO', [
+        'Estudante: Caio Henrique Nogueira (PERSONAGEM FICTICIO)',
+        'Turma: 4o ano B | Ano letivo: 2026',
+        '',
+        'Componente curricular       Resultado ilustrativo',
+        'Lingua Portuguesa           Em desenvolvimento',
+        'Matematica                  Em desenvolvimento',
+        'Ciencias                    Participacao satisfatoria',
+        'Historia                    Participacao satisfatoria',
+        'Geografia                   Participacao satisfatoria',
+        'Arte                        Participacao satisfatoria',
+        'Educacao Fisica             Participacao satisfatoria',
+        '',
+        'Resultados inventados exclusivamente para testar anexos.',
+        'Nao corresponde a notas ou avaliacao de estudante real.'
+      ]) }
+    ];
+    let completed = 0;
+    for (const file of files) {
+      const path = `${authData.user.id}/${studentId}/demo-${crypto.randomUUID()}-${file.name}`;
+      const { error: uploadError } = await supabase.storage.from('student-files').upload(path, file.blob, { contentType: file.type, upsert: false });
+      if (uploadError) {
+        setError(`Falha ao enviar ${file.name}. Os arquivos enviados anteriormente podem permanecer anexados.`);
+        setUploading(false);
+        await loadData();
+        return;
+      }
+      const { error: recordError } = await supabase.from('student_documents').insert({
+        student_id: studentId, file_path: path, file_name: file.name, mime_type: file.type,
+        file_size: file.blob.size, category: file.category,
+      });
+      if (recordError) {
+        await supabase.storage.from('student-files').remove([path]);
+        setError(`O arquivo ${file.name} foi enviado, mas não foi possível registrar o anexo.`);
+        setUploading(false);
+        await loadData();
+        return;
+      }
+      completed += 1;
+    }
+    setMessage(`${completed} anexos fictícios adicionados: avatar ilustrado, relato demonstrativo e boletim de exemplo.`);
+    setUploading(false);
+    await loadData();
+  }
+
   function exportStudentRecord() {
     if (timelineLoading) {
       setError('Aguarde o carregamento do histórico antes de gerar o PDF.');
@@ -219,7 +332,7 @@ export default function StudentDetailsPage() {
         <section className="students-heading"><div><span className="students-eyebrow">CADASTRO INDIVIDUAL</span><h1>{student.full_name}</h1><p>{student.grade || 'Ano/série não informado'} · RA: {student.registration_code || 'Não informado'}</p><p><strong>HD / condição informada:</strong> {student.diagnostic_hypothesis || 'Não informada'}</p></div><span className={`student-status student-status-${student.eligibility_status}`}>{student.eligibility_status === 'elegivel' ? 'Elegível' : student.eligibility_status === 'em_investigacao' ? 'Em investigação' : 'Não informado'}</span></section>
         <section className="students-list-panel">
           <div className="students-list-heading"><div><h2>Documentos e arquivos</h2><p>Fotos, laudos, relatórios e outros documentos do estudante.</p></div><span className="student-form-note">Armazenamento privado · até 10 MB por arquivo</span></div>
-          <div className="student-upload-row"><label className="student-field">Categoria do arquivo<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label><label className="students-primary-button student-upload-button">{uploading ? 'Enviando…' : '+ Anexar arquivo'}<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx" disabled={uploading} onChange={handleUpload} /></label></div>
+          <div className="student-upload-row"><button type="button" className="students-primary-button" disabled={uploading} onClick={() => void addDemoAttachments()}>{uploading ? "Preparando anexos…" : "＋ Adicionar anexos fictícios"}</button><label className="student-field">Categoria do arquivo<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label><label className="students-primary-button student-upload-button">{uploading ? 'Enviando…' : '+ Anexar arquivo'}<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx" disabled={uploading} onChange={handleUpload} /></label></div>
           <p className="student-upload-hint">Formatos aceitos: PDF, JPG, PNG, WEBP, DOCX e XLSX. Os arquivos ficam privados e só podem ser acessados pela conta proprietária.</p>
           {error && <p className="students-alert students-alert-error" role="alert">{error}</p>}
           {message && <p className="students-alert students-alert-success" role="status">{message}</p>}

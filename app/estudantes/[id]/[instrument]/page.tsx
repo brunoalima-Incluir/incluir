@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import DocumentSigners from '@/components/DocumentSigners';
 
 type SchoolBrand = { name: string; code: string | null; address: string | null; phone: string | null; email: string | null; logoUrl: string | null };
 type Field = { key: string; label: string; placeholder: string; type?: 'date' | 'text' | 'select'; options?: string[]; required?: boolean };
@@ -149,6 +150,7 @@ export default function StudentInstrumentPage() {
   const [values,setValues] = useState<Record<string,string>>({});
   const [status,setStatus] = useState('');
   const [recordId,setRecordId] = useState<string|null>(null);
+  const [selectedSigners,setSelectedSigners] = useState<{id:string;full_name:string;role:string|null}[]>([]);
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
   const [error,setError] = useState('');
@@ -223,9 +225,10 @@ export default function StudentInstrumentPage() {
         <header className="print-document-header">{schoolBrand?.logoUrl?<img className="print-school-logo" src={schoolBrand.logoUrl} alt="Logotipo institucional"/>:<div className="print-document-brand">INCLUir</div>}<div><strong>REGISTRO PEDAGÓGICO · EDUCAÇÃO ESPECIAL</strong><span>{schoolBrand?.name||"Unidade escolar não identificada"}</span>{schoolBrand?.code&&<span>Código: {schoolBrand.code}</span>}{schoolBrand?.address&&<span>{schoolBrand.address}</span>}{schoolBrand?.phone&&<span>Telefone: {schoolBrand.phone}</span>}{schoolBrand?.email&&<span>{schoolBrand.email}</span>}<span>{instrument.title}</span></div></header>
         <section className="print-student-identification"><h2>Identificação do estudante</h2><p><strong>Estudante:</strong> {student.full_name}</p><p><strong>Ano / Série:</strong> {student.grade||'Não informado'} <strong>RA:</strong> {student.registration_code||'Não informado'}</p><p><strong>Situação:</strong> {instrument.statuses.find(item=>item.value===status)?.label||status}</p></section>
         {instrument.sections.map(section=><section className="print-anamnesis-section" key={section.title}><h2>{section.title}</h2>{section.fields.filter(field=>values[field.key]?.trim()).map(field=><div className="print-anamnesis-field" key={field.key}><h3>{field.label}</h3><p>{values[field.key]}</p></div>)}</section>)}
-        <p className="print-document-note">{instrument.note}</p><footer className="print-document-footer"><span>INCLUir · Gestão da Educação Especial</span><span>Emitido em {new Date().toLocaleDateString('pt-BR')}</span></footer>
+        <p className="print-document-note">{instrument.note}</p><section className="print-signatures"><h2>Responsáveis e assinaturas</h2><div className="print-signature-grid">{selectedSigners.length ? selectedSigners.map(person=><div className="print-signature" key={person.id}><span className="print-signature-line"/><strong>{person.full_name}</strong><small>{person.role||'Profissional responsável'}</small></div>) : <p>Responsáveis não selecionados.</p>}</div></section><footer className="print-document-footer"><span>INCLUir · Gestão da Educação Especial</span><span>Emitido em {new Date().toLocaleDateString('pt-BR')}</span></footer>
       </article>
       <form className="anamnesis-form" onSubmit={save}>
+        <DocumentSigners documentId={recordId} documentType={params.instrument} onChange={setSelectedSigners}/>
         <section className="anamnesis-meta"><label className="student-field">Situação do documento<select value={status} onChange={event=>setStatus(event.target.value)}>{instrument.statuses.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label></section>
         {instrument.sections.map(section=><section className="anamnesis-section" key={section.title}><div className="anamnesis-section-heading"><h2>{section.title}</h2><p>{section.description}</p></div><div className="anamnesis-fields">{section.fields.map(field=><label className="student-field" key={field.key}>{field.label}{field.type==='date'?<input type="date" value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)}/>:field.type==='select'?<select value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)}><option value="">Selecione uma opção</option>{(field.options||[]).map(option=><option key={option} value={option}>{option}</option>)}</select>:<textarea rows={4} value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)} placeholder={field.placeholder}/>}</label>)}</div></section>)}
         <div className="anamnesis-actions"><button className="students-secondary-button" type="button" onClick={()=>router.push('/estudantes/'+studentId)}>Voltar ao prontuário</button><button className="students-primary-button" type="submit" disabled={saving}>{saving?'Salvando…':'Salvar documento'}</button></div>

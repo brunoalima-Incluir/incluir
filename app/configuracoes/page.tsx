@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, useRef, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
@@ -21,6 +21,7 @@ export default function SettingsPage(){
   const [schoolEmail,setSchoolEmail]=useState('');
   const [logoUrl,setLogoUrl]=useState('');
   const [logoBusy,setLogoBusy]=useState(false);
+  const logoInputRef=useRef<HTMLInputElement>(null);
   const [className,setClassName]=useState('');
   const [grade,setGrade]=useState('');
   const [shift,setShift]=useState('Manhã');
@@ -96,7 +97,7 @@ export default function SettingsPage(){
     {loading?<section className="students-list-panel"><div className="students-empty">Carregando configurações…</div></section>:<>
       <section className="student-form"><div className="student-form-heading"><div><span className="students-eyebrow">DADOS INSTITUCIONAIS</span><h2>Unidade escolar</h2></div></div>
         {schools.length>0&&<div className="student-field" style={{maxWidth:520,marginBottom:18}}>Escola selecionada<select value={schoolId} onChange={event=>setSchoolId(event.target.value)}>{schools.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div>}
-        <div className="school-logo-upload"><div><strong>Logotipo institucional</strong><p>Selecione um arquivo PNG, JPG ou WEBP de até 5 MB. O logotipo será utilizado no cabeçalho dos documentos e PDFs.</p>{logoUrl&&<img src={logoUrl} alt="Prévia do logotipo da escola" className="school-logo-preview"/>}{!schoolId&&<p role="status">Cadastre ou selecione uma unidade escolar antes de anexar o logotipo.</p>}</div><div className="school-logo-control"><label htmlFor="school-logo-file" className="students-secondary-button">{logoBusy?'Enviando…':'Escolher arquivo'}</label><input id="school-logo-file" className="school-logo-file-input" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" onChange={uploadLogo} disabled={logoBusy||!schoolId}/></div></div>
+        <div className="school-logo-upload"><div><strong>Logotipo institucional</strong><p>Selecione um arquivo PNG, JPG ou WEBP de até 5 MB. O logotipo será utilizado no cabeçalho dos documentos e PDFs.</p>{logoUrl&&<img src={logoUrl} alt="Prévia do logotipo da escola" className="school-logo-preview"/>}{!schoolId&&<p role="status">Cadastre ou selecione uma unidade escolar antes de anexar o logotipo.</p>}</div><div className="school-logo-control"><button type="button" className="students-secondary-button" onClick={()=>logoInputRef.current?.click()} disabled={logoBusy||!schoolId}>{logoBusy?'Enviando…':'Escolher arquivo'}</button><input ref={logoInputRef} id="school-logo-file" className="school-logo-file-input" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" onChange={uploadLogo} disabled={logoBusy||!schoolId} aria-label="Selecionar logotipo institucional"/></div></div>
         <form onSubmit={addSchool}><div className="student-form-grid"><label className="student-field">Nome da escola *<input value={schoolName} onChange={event=>setSchoolName(event.target.value)} required placeholder="Nome da unidade escolar"/></label><label className="student-field">Código da escola<input value={schoolCode} onChange={event=>setSchoolCode(event.target.value)} placeholder="Código CIE / INEP"/></label><label className="student-field student-field-wide">Endereço<input value={schoolAddress} onChange={event=>setSchoolAddress(event.target.value)} placeholder="Endereço institucional"/></label><label className="student-field">Telefone<input value={schoolPhone} onChange={event=>setSchoolPhone(event.target.value)} placeholder="Telefone institucional"/></label><label className="student-field">E-mail<input type="email" value={schoolEmail} onChange={event=>setSchoolEmail(event.target.value)} placeholder="E-mail institucional"/></label></div><div className="student-form-actions"><button className="students-primary-button" type="submit" disabled={saving}>{saving?'Salvando…':'Cadastrar escola'}</button></div></form>
       </section>
       <section className="student-form"><div className="student-form-heading"><div><span className="students-eyebrow">ORGANIZAÇÃO ESCOLAR</span><h2>Turmas</h2></div><span className="student-form-note">{classes.length} turma(s)</span></div>

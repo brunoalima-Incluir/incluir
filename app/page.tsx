@@ -140,9 +140,30 @@ export default function Home() {
             <article className="dashboard-stat"><span className="dashboard-stat-icon">▧</span><span className="dashboard-stat-label">Recursos na biblioteca</span><strong>{loadingStats ? '—' : stats.resources}</strong><small>Materiais cadastrados</small></article>
             <article className="dashboard-stat"><span className="dashboard-stat-icon">!</span><span className="dashboard-stat-label">Solicitações pendentes</span><strong>{loadingStats ? '—' : stats.pendingRequests}</strong><small>Em aberto ou em andamento</small></article>
           </div>
+          <div className="dashboard-overview-grid">
+            <article className="dashboard-overview-card">
+              <div className="dashboard-overview-heading"><div><span className="eyebrow">DOCUMENTAÇÃO</span><h3>Anamneses concluídas</h3></div><strong>{loadingStats || stats.anamneses === 0 ? '—' : Math.round((stats.completedAnamneses / stats.anamneses) * 100) + '%'}</strong></div>
+              <div className="dashboard-progress-track"><span style={{ width: loadingStats || stats.anamneses === 0 ? '0%' : Math.min(100, (stats.completedAnamneses / stats.anamneses) * 100) + '%' }} /></div>
+              <p>{loadingStats ? 'Carregando registros…' : stats.anamneses === 0 ? 'Ainda não há anamneses registradas.' : stats.completedAnamneses + ' de ' + stats.anamneses + ' registros concluídos.'}</p>
+              <Link href="/estudantes">Acompanhar prontuários <span>→</span></Link>
+            </article>
+            <article className="dashboard-overview-card">
+              <div className="dashboard-overview-heading"><div><span className="eyebrow">ACOMPANHAMENTO</span><h3>Elegibilidade registrada</h3></div><strong>{loadingStats ? '—' : stats.eligible + stats.underReview}</strong></div>
+              <div className="dashboard-status-split"><span style={{ width: loadingStats || stats.eligible + stats.underReview === 0 ? '0%' : (stats.eligible / (stats.eligible + stats.underReview)) * 100 + '%' }} /></div>
+              <div className="dashboard-legend"><span><i className="legend-eligible" /> {loadingStats ? '—' : stats.eligible} elegíveis</span><span><i className="legend-review" /> {loadingStats ? '—' : stats.underReview} em investigação</span></div>
+              <Link href="/estudantes">Ver estudantes <span>→</span></Link>
+            </article>
+            <article className="dashboard-overview-card dashboard-quick-actions">
+              <div><span className="eyebrow">REGISTRO RÁPIDO</span><h3>O que deseja registrar?</h3></div>
+              <Link href="/estudantes">＋ Cadastrar estudante</Link>
+              <Link href="/modulos/aee">＋ Atendimento AEE</Link>
+              <Link href="/modulos/ensino-colaborativo">＋ Ação colaborativa</Link>
+              <Link href="/modulos/observacoes">＋ Observação de barreira</Link>
+            </article>
+          </div>
         </section>
 
-        <div className="section-heading" id="modulos"><div><span className="eyebrow">ACESSO RÁPIDO</span><h2>Módulos da plataforma</h2></div><span className="count">Ambiente em implantação</span></div>
+        <div className="section-heading"<div><span className="eyebrow">ACESSO RÁPIDO</span><h2>Módulos da plataforma</h2></div><span className="count">Ambiente em implantação</span></div>
         <div className="module-grid">{modules.map((item) => <article className="module-card" key={item.title}><div className="module-icon">{item.icon}</div><div className="module-copy"><h3>{item.title}</h3><p>{item.description}</p></div><div className="module-foot"><Link href={item.href}>{item.label} <span className="arrow">↗</span></Link></div></article>)}</div>
 
         <section className="dashboard-document-panel" id="documentos"><div className="dashboard-document-icon">PDF</div><div><span className="eyebrow">DOCUMENTOS INSTITUCIONAIS</span><h2>Central de documentos e PDFs</h2><p>Acesse os arquivos vinculados aos prontuários e emita documentos pedagógicos em formato A4. Os formulários de Anamnese, Estudo de Caso, PAEE e PEI possuem opção de impressão e salvamento em PDF.</p><Link href="/documentos" className="dashboard-primary-link">Acessar central de documentos →</Link></div></section>

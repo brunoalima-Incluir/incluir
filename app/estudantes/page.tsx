@@ -45,7 +45,7 @@ export default function StudentsPage() {
   const [registrationCode, setRegistrationCode] = useState('');
   const [classId, setClassId] = useState('');
   const [grade, setGrade] = useState('');
-  const [eligibilityStatus, setEligibilityStatus] = useState<Student['eligibility_status']>('em_investigacao');
+  const [eligibilityStatus, setEligibilityStatus] = useState<Student['eligibility_status']>('nao_informado');
   const [diagnosticHypothesis, setDiagnosticHypothesis] = useState('');
   const [supportLevel, setSupportLevel] = useState('');
 
@@ -149,7 +149,7 @@ export default function StudentsPage() {
     setRegistrationCode('');
     setClassId('');
     setGrade('');
-    setEligibilityStatus('em_investigacao');
+    setEligibilityStatus('nao_informado');
     setDiagnosticHypothesis('');
     setSupportLevel('');
     setShowForm(false);

@@ -144,6 +144,8 @@ export default function AnamnesisPage() {
   }
 
   function handlePrint() {
+    if (!schoolBrand?.logoUrl) { setError('Para emitir a Anamnese com o padrão institucional, carregue o logotipo em Configurações → Dados Institucionais.'); return; }
+    setError('');
     window.print();
   }
 

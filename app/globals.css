@@ -433,3 +433,7 @@
   a{color:inherit!important;text-decoration:none!important}
 }
 @media(max-width:650px){.student-report-toolbar{align-items:flex-start;flex-direction:column}.student-report-header{gap:12px}.student-report-header>img,.student-report-logo-placeholder{width:62px;height:62px;flex-basis:62px}.student-report-school strong{font-size:13px}}
+
+/* O seletor nativo fica oculto; o botão visível abre o input por referência. */
+.school-logo-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.school-logo-control .students-secondary-button:disabled{opacity:.55;cursor:not-allowed}

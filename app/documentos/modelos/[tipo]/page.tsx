@@ -153,7 +153,7 @@ export default function DocumentTemplatePage() {
     </section>
     <section className="no-print"><DocumentSigners documentId={null} documentType={slug} draft onChange={setSelectedSigners}/></section>
     <article className="template-print-sheet">
-      <header className="template-print-header">{logoUrl ? <img src={logoUrl} alt="Logotipo institucional"/> : <span>LOGOTIPO NÃO CADASTRADO</span>}<div><strong>{school?.name || 'Unidade escolar não identificada'}</strong>{school?.code&&<span>Código SEDUC: {school.code}</span>}{school?.address&&<span>{school.address}</span>}{(school?.phone||school?.email)&&<span>{[school.phone,school.email].filter(Boolean).join(' · ')}</span>}</div></header>
+      <header className="template-print-header">{logoUrl&&<img src={logoUrl} alt="Logotipo da unidade escolar"/>}</header>
       <div className="template-print-title"><h1>{template.title}</h1><p>{template.subtitle}</p></div>
       {template.fields.map(field=><section className="template-print-field" key={field.key}><strong>{field.label}</strong><p>{displayValue(field)}</p></section>)}
       <p className="template-print-date">{school?.address || ''} — {new Date().toLocaleDateString('pt-BR')}</p>
@@ -169,10 +169,8 @@ export default function DocumentTemplatePage() {
         .students-page{padding:0!important;background:#fff!important}
         .no-print{display:none!important}
         .template-print-sheet{display:block!important;font-family:Arial,sans-serif;font-size:11pt;line-height:1.45}
-        .template-print-header{display:flex;align-items:center;gap:16px;border-bottom:2px solid #244a60;padding-bottom:12px;margin-bottom:24px}
-        .template-print-header img{width:68px;height:68px;object-fit:contain}.template-print-header>span{font-size:8pt;color:#b45309}
-        .template-print-header strong,.template-print-header span{display:block}
-        .template-print-header span{font-size:9pt;color:#475569}
+        .template-print-header{display:flex;justify-content:center;align-items:center;margin:0 0 24px;padding:0;border:0;text-align:center}
+        .template-print-header img{display:block;width:auto;height:auto;max-width:180px;max-height:100px;object-fit:contain}
         .template-print-title{text-align:center;margin:22px 0}
         .template-print-title h1{font-size:15pt;text-transform:uppercase;margin:0}
         .template-print-title p{font-size:10pt;color:#475569}

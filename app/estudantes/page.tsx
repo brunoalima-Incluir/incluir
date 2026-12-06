@@ -212,7 +212,7 @@ export default function StudentsPage() {
             const reviewDay = new Date(`${item.date}T00:00:00`);
             const overdue = reviewDay < today;
             const dueToday = reviewDay.getTime() === today.getTime();
-            return <article className="student-review-alert" key={`${item.student.id}-${item.label}`}><div><strong>{item.student.full_name}</strong><small>{item.label} · Revisão {overdue ? 'vencida' : 'próxima'}</small></div><time dateTime={item.date}>{new Date(`${item.date}T00:00:00`).toLocaleDateString('pt-BR')}</time><Link href={`/estudantes/${item.student.id}`}>Abrir prontuário →</Link></article>;
+            return <article className="student-review-alert" key={`${item.student.id}-${item.label}`}><div><strong>{item.student.full_name}</strong><small>{item.label} · Revisão {overdue ? 'vencida' : dueToday ? 'vence hoje' : 'próxima'}</small></div><time dateTime={item.date}>{new Date(`${item.date}T00:00:00`).toLocaleDateString('pt-BR')}</time><Link href={`/estudantes/${item.student.id}`}>Abrir prontuário →</Link></article>;
           })}</div>;
         })()}
       </section>

@@ -172,8 +172,8 @@ export default function StudentDetailsPage() {
   }
 
   function exportStudentRecord() {
-    if (timelineLoading || timelineWarning) {
-      setError('Aguarde o carregamento do histórico e confira se todos os registros foram consultados antes de gerar o PDF.');
+    if (timelineLoading) {
+      setError('Aguarde o carregamento do histórico antes de gerar o PDF.');
       return;
     }
     setError('');

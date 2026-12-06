@@ -16,6 +16,12 @@ type DashboardStats = {
   observations: number;
   resources: number;
   pendingRequests: number;
+  caseStudies: number;
+  completedCaseStudies: number;
+  paeeRecords: number;
+  completedPaee: number;
+  peiRecords: number;
+  completedPei: number;
 };
 
 const modules = [
@@ -31,7 +37,7 @@ const modules = [
   { icon: '▧', title: 'Documentos e PDFs', description: 'Arquivos dos estudantes e emissão de documentos A4.', href: '/documentos', label: 'Abrir central' },
 ];
 
-const emptyStats: DashboardStats = { students: 0, eligible: 0, underReview: 0, anamneses: 0, completedAnamneses: 0, aeeSessions: 0, collaborations: 0, observations: 0, resources: 0, pendingRequests: 0 };
+const emptyStats: DashboardStats = { students: 0, eligible: 0, underReview: 0, anamneses: 0, completedAnamneses: 0, aeeSessions: 0, collaborations: 0, observations: 0, resources: 0, pendingRequests: 0, caseStudies: 0, completedCaseStudies: 0, paeeRecords: 0, completedPaee: 0, peiRecords: 0, completedPei: 0 };
 
 export default function Home() {
   const router = useRouter();
@@ -45,7 +51,7 @@ export default function Home() {
     setLoadingStats(true);
     setStatsError('');
     const supabase = createClient();
-    const [studentsResult, eligibleResult, reviewResult, anamnesisResult, completedResult, aeeResult, collaborationResult, observationResult, resourceResult, requestResult] = await Promise.all([
+    const [studentsResult, eligibleResult, reviewResult, anamnesisResult, completedResult, aeeResult, collaborationResult, observationResult, resourceResult, requestResult, caseResult, completedCaseResult, paeeResult, completedPaeeResult, peiResult, completedPeiResult] = await Promise.all([
       supabase.from('students').select('id', { count: 'exact', head: true }).eq('active', true),
       supabase.from('students').select('id', { count: 'exact', head: true }).eq('active', true).eq('eligibility_status', 'elegivel'),
       supabase.from('students').select('id', { count: 'exact', head: true }).eq('active', true).eq('eligibility_status', 'em_investigacao'),
@@ -56,9 +62,15 @@ export default function Home() {
       supabase.from('observation_records').select('id', { count: 'exact', head: true }),
       supabase.from('resource_library').select('id', { count: 'exact', head: true }),
       supabase.from('requests').select('id', { count: 'exact', head: true }).in('status', ['aberta','em_andamento','aguardando_retorno']),
+      supabase.from('case_studies').select('id', { count: 'exact', head: true }),
+      supabase.from('case_studies').select('id', { count: 'exact', head: true }).eq('status', 'concluido'),
+      supabase.from('paee_records').select('id', { count: 'exact', head: true }),
+      supabase.from('paee_records').select('id', { count: 'exact', head: true }).eq('status', 'concluido'),
+      supabase.from('pei_records').select('id', { count: 'exact', head: true }),
+      supabase.from('pei_records').select('id', { count: 'exact', head: true }).in('status', ['concluido', 'revisado']),
     ]);
 
-    const firstError = studentsResult.error || eligibleResult.error || reviewResult.error || anamnesisResult.error || completedResult.error || aeeResult.error || collaborationResult.error || observationResult.error || resourceResult.error || requestResult.error;
+    const firstError = studentsResult.error || eligibleResult.error || reviewResult.error || anamnesisResult.error || completedResult.error || aeeResult.error || collaborationResult.error || observationResult.error || resourceResult.error || requestResult.error || caseResult.error || completedCaseResult.error || paeeResult.error || completedPaeeResult.error || peiResult.error || completedPeiResult.error;
     if (firstError) {
       setStatsError('Não foi possível carregar todos os indicadores. Confira as permissões e tente atualizar.');
     } else {
@@ -73,6 +85,12 @@ export default function Home() {
         observations: observationResult.count ?? 0,
         resources: resourceResult.count ?? 0,
         pendingRequests: requestResult.count ?? 0,
+        caseStudies: caseResult.count ?? 0,
+        completedCaseStudies: completedCaseResult.count ?? 0,
+        paeeRecords: paeeResult.count ?? 0,
+        completedPaee: completedPaeeResult.count ?? 0,
+        peiRecords: peiResult.count ?? 0,
+        completedPei: completedPeiResult.count ?? 0,
       });
     }
     setLoadingStats(false);
@@ -163,7 +181,16 @@ export default function Home() {
           </div>
         </section>
 
-        <div className="section-heading"<div><span className="eyebrow">ACESSO RÁPIDO</span><h2>Módulos da plataforma</h2></div><span className="count">Ambiente em implantação</span></div>
+        <section className="dashboard-section" id="fluxo-documental">
+          <div className="dashboard-section-heading"><div><span className="eyebrow">FLUXO DE ACOMPANHAMENTO</span><h2>Estudo de Caso, PAEE e PEI</h2><p>Visão de registros concluídos e itens que ainda precisam de continuidade.</p></div></div>
+          <div className="dashboard-workflow-grid">
+            <article className="dashboard-workflow-card"><div className="dashboard-workflow-top"><div><span className="eyebrow">ETAPA 1</span><h3>Estudo de Caso</h3></div><span className="dashboard-workflow-number">{loadingStats ? '—' : Math.max(0, stats.caseStudies - stats.completedCaseStudies)}</span></div><p>Registros em aberto</p><div className="dashboard-progress-track"><span className="workflow-case" style={{width: loadingStats || stats.caseStudies === 0 ? '0%' : Math.min(100, stats.completedCaseStudies / stats.caseStudies * 100) + '%'}} /></div><small>{loadingStats ? 'Carregando…' : stats.completedCaseStudies + ' de ' + stats.caseStudies + ' concluídos'}</small><Link href="/estudantes">Acompanhar estudos de caso →</Link></article>
+            <article className="dashboard-workflow-card"><div className="dashboard-workflow-top"><div><span className="eyebrow">ETAPA 2</span><h3>PAEE</h3></div><span className="dashboard-workflow-number">{loadingStats ? '—' : Math.max(0, stats.paeeRecords - stats.completedPaee)}</span></div><p>Registros não concluídos</p><div className="dashboard-progress-track"><span className="workflow-paee" style={{width: loadingStats || stats.paeeRecords === 0 ? '0%' : Math.min(100, stats.completedPaee / stats.paeeRecords * 100) + '%'}} /></div><small>{loadingStats ? 'Carregando…' : stats.completedPaee + ' de ' + stats.paeeRecords + ' concluídos'}</small><Link href="/estudantes">Acompanhar PAEE →</Link></article>
+            <article className="dashboard-workflow-card"><div className="dashboard-workflow-top"><div><span className="eyebrow">ETAPA 3</span><h3>PEI</h3></div><span className="dashboard-workflow-number">{loadingStats ? '—' : Math.max(0, stats.peiRecords - stats.completedPei)}</span></div><p>Pendentes ou em elaboração</p><div className="dashboard-progress-track"><span className="workflow-pei" style={{width: loadingStats || stats.peiRecords === 0 ? '0%' : Math.min(100, stats.completedPei / stats.peiRecords * 100) + '%'}} /></div><small>{loadingStats ? 'Carregando…' : stats.completedPei + ' de ' + stats.peiRecords + ' concluídos ou revisados'}</small><Link href="/estudantes">Acompanhar PEI →</Link></article>
+          </div>
+        </section>
+
+        <div className="section-heading" id="modulos"><div><span className="eyebrow">ACESSO RÁPIDO</span><h2>Módulos da plataforma</h2></div><span className="count">Ambiente em implantação</span></div>
         <div className="module-grid">{modules.map((item) => <article className="module-card" key={item.title}><div className="module-icon">{item.icon}</div><div className="module-copy"><h3>{item.title}</h3><p>{item.description}</p></div><div className="module-foot"><Link href={item.href}>{item.label} <span className="arrow">↗</span></Link></div></article>)}</div>
 
         <section className="dashboard-document-panel" id="documentos"><div className="dashboard-document-icon">PDF</div><div><span className="eyebrow">DOCUMENTOS INSTITUCIONAIS</span><h2>Central de documentos e PDFs</h2><p>Acesse os arquivos vinculados aos prontuários e emita documentos pedagógicos em formato A4. Os formulários de Anamnese, Estudo de Caso, PAEE e PEI possuem opção de impressão e salvamento em PDF.</p><Link href="/documentos" className="dashboard-primary-link">Acessar central de documentos →</Link></div></section>

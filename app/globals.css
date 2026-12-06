@@ -390,3 +390,46 @@
 .student-timeline-bottom a{font-size:9px;font-weight:800;color:#486579;text-decoration:none;white-space:nowrap}
 .student-timeline-bottom a:hover{color:#1f6470;text-decoration:underline}
 @media(max-width:760px){.student-timeline-panel{padding:15px}.student-timeline-content{padding:11px}.student-timeline-item{gap:11px}}
+
+
+/* Cabeçalho institucional e exportação A4 do prontuário */
+.student-report-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 0 17px;margin-bottom:16px;border-bottom:1px solid #e8edf1}
+.student-report-toolbar p{margin:5px 0 0;color:#718096;font-size:11px}
+.student-report-print{margin:0 0 18px;padding:16px 0 14px;border-bottom:2px solid #d9e1e7}
+.student-report-header{display:flex;align-items:center;gap:18px;min-height:76px}
+.student-report-header>img{width:76px;height:76px;object-fit:contain;flex:0 0 76px}
+.student-report-logo-placeholder{width:76px;height:76px;flex:0 0 76px;display:grid;place-content:center;text-align:center;border:1px dashed #bdc8d1;border-radius:8px;color:#8a98a5;font-size:9px;font-weight:800;line-height:1.5}
+.student-report-school{display:flex;flex-direction:column;gap:3px;min-width:0;color:#5f6f7d;font-size:10px;line-height:1.45}
+.student-report-school strong{font-size:15px;line-height:1.25;color:#20394f}
+.student-report-school b{margin-top:5px;color:#98793c;font-size:9px;letter-spacing:.65px}
+.student-report-title{margin-top:16px}
+.student-report-title h2{margin:0;color:#20394f;font-size:18px;font-weight:800}
+.student-report-title p{margin:4px 0 0;color:#718096;font-size:10px}
+.student-report-student{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;padding:10px 12px;background:#f5f7f8;border-radius:7px;color:#536777;font-size:10px}
+.student-report-student strong{color:#263e55}
+@page{size:A4 portrait;margin:14mm}
+@media print{
+  body{background:#fff!important;color:#172b3a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .students-page>*{display:none!important}
+  .students-page>.student-timeline-panel{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important}
+  .student-report-toolbar{display:none!important}
+  .student-report-print{display:block!important;margin:0 0 14px!important;padding:0 0 12px!important;border-bottom:2px solid #344b60!important}
+  .student-report-header{break-inside:avoid}
+  .student-report-school strong{font-size:14px}
+  .student-report-title h2{font-size:17px}
+  .student-timeline-panel>.students-list-heading{margin:0 0 12px!important}
+  .student-timeline-panel>.students-list-heading h2{font-size:14px!important}
+  .student-timeline-list{margin-top:10px!important}
+  .student-timeline-list:before{background:#d5dde3!important}
+  .student-timeline-item{break-inside:avoid;padding-bottom:9px!important}
+  .student-timeline-dot{background:#547f70!important;box-shadow:none!important}
+  .student-timeline-content{background:#fff!important;border:1px solid #dce3e8!important;padding:9px 11px!important}
+  .student-timeline-content h3{font-size:11px!important}
+  .student-timeline-content>p{font-size:9px!important}
+  .student-timeline-bottom{margin-top:6px!important;padding-top:5px!important}
+  .student-timeline-bottom a{display:none!important}
+  .student-timeline-bottom span{font-size:8px!important}
+  .students-alert{display:block!important;font-size:9px!important}
+  a{color:inherit!important;text-decoration:none!important}
+}
+@media(max-width:650px){.student-report-toolbar{align-items:flex-start;flex-direction:column}.student-report-header{gap:12px}.student-report-header>img,.student-report-logo-placeholder{width:62px;height:62px;flex-basis:62px}.student-report-school strong{font-size:13px}}

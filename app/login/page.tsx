@@ -121,7 +121,7 @@ export default function LoginPage() {
           <p>Planejamento, acompanhamento e colaboração em um só lugar — para transformar práticas inclusivas em ações cotidianas.</p>
           <div className="login-v2-pill-row"><span>Escuta</span><i/><span>Acessibilidade</span><i/><span>Participação</span></div>
           <div className="login-v2-visual">
-            <img src="/sala-recursos-incluir.svg" alt="Sala de recursos com estudantes utilizando comunicação alternativa e tecnologia assistiva."/>
+            <img src="/sala-recursos-incluir.avif" alt="Sala de recursos com estudantes utilizando comunicação alternativa e tecnologia assistiva."/>
             <span className="login-v2-visual-caption">Diferentes formas de aprender. O mesmo direito de participar.</span>
           </div>
         </div>

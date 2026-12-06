@@ -103,46 +103,47 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="login-page">
-      <section className="login-story" aria-label="Apresentação do INCLUir">
-        <div className="login-story-inner">
-          <Link className="login-brand" href="/" aria-label="INCLUir - página inicial">
-            <span className="brand-symbol" aria-hidden="true" />
-            <span><strong>INCLUir</strong><small>GESTÃO DA EDUCAÇÃO ESPECIAL</small></span>
-          </Link>
-          <div className="story-copy">
-            <span className="story-kicker"><i /> EDUCAÇÃO ESPECIAL EM REDE</span>
-            <h1>Cada criança aprende de um jeito. <em>Todo jeito importa.</em></h1>
-            <p>Um ambiente para planejar, registrar e acompanhar práticas inclusivas, com recursos de acessibilidade, tecnologia assistiva e respeito às singularidades.</p>
-          </div>
-          <img className="learning-illustration" src="/sala-recursos-incluir.svg" alt="Sala de recursos multifuncionais com crianças usando comunicação alternativa e tecnologia assistiva, acompanhadas por uma educadora" />
-          <div className="story-values">
-            <span>Acolher</span><b>•</b><span>Acessibilizar</span><b>•</b><span>Incluir</span>
-          </div>
-          <span className="story-foot">UM OLHAR ATENTO. MUITAS POSSIBILIDADES.</span>
-        </div>
-      </section>
+    <main className="login-page login-page-v2">
+      <header className="login-v2-header">
+        <Link className="login-v2-brand" href="/" aria-label="INCLUir">
+          <img src="/incluir-simbolo.svg" alt="" />
+          <span><strong>INCLUir</strong><small>GESTÃO DA EDUCAÇÃO ESPECIAL</small></span>
+        </Link>
+        <div className="login-v2-header-note"><span className="login-v2-status-dot"/> AMBIENTE DE TRABALHO INCLUSIVO</div>
+      </header>
 
-      <section className="login-access">
-        <div className="access-topline"><span>ÁREA DO PROFISSIONAL</span><span className="access-lock">● ACESSO PROTEGIDO</span></div>
-        <div className="access-content">
-          <div className="access-heading">
-            <span className="access-overline">BEM-VINDO(A) AO INCLUir</span>
-            <h2>Que bom ter você por aqui.</h2>
-            <p>Entre para acessar seu ambiente de trabalho.</p>
+      <section className="login-v2-stage">
+        <div className="login-v2-orbit login-v2-orbit-one"/>
+        <div className="login-v2-orbit login-v2-orbit-two"/>
+        <div className="login-v2-copy">
+          <span className="login-v2-eyebrow">EDUCAÇÃO ESPECIAL · AEE · ENSINO COLABORATIVO</span>
+          <h1>Incluir é criar caminhos para <em>cada pessoa aprender.</em></h1>
+          <p>Planejamento, acompanhamento e colaboração em um só lugar — para transformar práticas inclusivas em ações cotidianas.</p>
+          <div className="login-v2-pill-row"><span>Escuta</span><i/><span>Acessibilidade</span><i/><span>Participação</span></div>
+          <div className="login-v2-visual">
+            <img src="/sala-recursos-incluir.svg" alt="Sala de recursos com estudantes utilizando comunicação alternativa e tecnologia assistiva."/>
+            <span className="login-v2-visual-caption">Diferentes formas de aprender. O mesmo direito de participar.</span>
           </div>
-          <form onSubmit={handleSubmit} className="login-form">
-            <label htmlFor="email">E-mail</label>
-            <input id="email" type="email" autoComplete="username" placeholder="seuemail@escola.com" required value={email} onChange={(event) => setEmail(event.target.value)} />
+        </div>
+
+        <aside className="login-v2-card">
+          <div className="login-v2-card-mark"><img src="/incluir-simbolo.svg" alt=""/></div>
+          <span className="login-v2-card-kicker">ACESSO À PLATAFORMA</span>
+          <h2>Bem-vindo(a) de volta.</h2>
+          <p className="login-v2-card-intro">Entre com suas credenciais para continuar seu trabalho.</p>
+          <form onSubmit={handleSubmit} className="login-form login-v2-form">
+            <label htmlFor="email">E-mail institucional ou cadastrado</label>
+            <input id="email" type="email" autoComplete="username" placeholder="nome@escola.com" required value={email} onChange={(event) => setEmail(event.target.value)} />
             <div className="password-label"><label htmlFor="password">Senha</label></div>
             <input id="password" type="password" autoComplete="current-password" placeholder="Digite sua senha" required value={password} onChange={(event) => setPassword(event.target.value)} />
             {errorMessage && <p className="login-error" role="alert">{errorMessage}</p>}
-            <button type="submit" disabled={loading}>{loading ? 'Verificando acesso...' : <>Entrar na plataforma <span aria-hidden="true">→</span></>}</button>
+            <button type="submit" disabled={loading}>{loading ? 'Validando acesso...' : <>Acessar meu ambiente <span aria-hidden="true">↗</span></>}</button>
           </form>
-          <div className="access-assistance"><span className="assistance-icon">i</span><p>Este ambiente é destinado a profissionais autorizados. Em caso de dificuldade de acesso, procure o administrador da plataforma.</p></div>
-        </div>
-        <footer className="access-footer"><span>INCLUir · Gestão da Educação Especial</span><span>© 2026</span></footer>
+          <div className="login-v2-secure"><span>✓</span><p>Acesso restrito a profissionais autorizados. Seus registros permanecem protegidos.</p></div>
+          <div className="login-v2-help">Precisa de ajuda? Procure o administrador da plataforma.</div>
+        </aside>
       </section>
+      <footer className="login-v2-footer"><span>INCLUir · Gestão da Educação Especial</span><span>ACOLHER · PLANEJAR · COLABORAR</span><span>© 2026</span></footer>
     </main>
   );
 }

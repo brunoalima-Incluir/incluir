@@ -4,6 +4,7 @@ import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import DocumentSigners from '@/components/DocumentSigners';
 
 type Student = { id: string; full_name: string; registration_code: string | null; grade: string | null; eligibility_status: string; diagnostic_hypothesis: string | null; support_level: string | null; class_id?: string | null };
 type School = { id:string; name:string; code:string|null; address:string|null; phone:string|null; email:string|null; logo_path:string|null };
@@ -74,6 +75,7 @@ export default function StudentDetailsPage() {
   const [timeline, setTimeline] = useState<{id:string;type:string;date:string;title:string;detail:string;status:string;href:string}[]>([]);
   const [timelineLoading, setTimelineLoading] = useState(true);
   const [timelineWarning, setTimelineWarning] = useState('');
+  const [selectedSigners,setSelectedSigners] = useState<{id:string;full_name:string;role:string|null}[]>([]);
 
   const loadTimeline = useCallback(async () => {
     setTimelineLoading(true);
@@ -291,6 +293,10 @@ export default function StudentDetailsPage() {
       setError('Aguarde o carregamento do histórico antes de gerar o PDF.');
       return;
     }
+    if (!schoolLogoUrl) {
+      setError('Para emitir o prontuário com o padrão institucional, carregue o logotipo em Configurações → Dados Institucionais.');
+      return;
+    }
     setError('');
     window.print();
   }
@@ -353,6 +359,7 @@ export default function StudentDetailsPage() {
         </section>
         <section className="student-timeline-panel">
           <div className="student-report-toolbar"><div><span className="students-eyebrow">DOCUMENTO INSTITUCIONAL</span><p>Exportação do prontuário com identificação da unidade escolar.</p></div><button type="button" className="students-primary-button" onClick={exportStudentRecord}>Gerar PDF do prontuário</button></div>
+          <div className="no-print"><DocumentSigners documentId={student.id} documentType="student-timeline" onChange={setSelectedSigners}/></div>
           <div className="student-report-print">
             <header className="student-report-header">
               {schoolLogoUrl ? <img src={schoolLogoUrl} alt="Logotipo institucional" /> : <div className="student-report-logo-placeholder">LOGOTIPO<br/>DA ESCOLA</div>}
@@ -366,6 +373,7 @@ export default function StudentDetailsPage() {
             </header>
             <div className="student-report-title"><h2>Relatório cronológico do prontuário</h2><p>Documento emitido em {new Date().toLocaleDateString('pt-BR')}</p></div>
             <div className="student-report-student"><strong>Estudante: {student.full_name}</strong><span>RA: {student.registration_code || 'Não informado'}</span><span>Ano/série: {student.grade || 'Não informado'}</span></div>
+            <section className="student-report-signatures"><h2>Responsáveis e assinaturas</h2><div>{selectedSigners.length ? selectedSigners.map(person=><div key={person.id}><span/><strong>{person.full_name}</strong><small>{person.role || 'Função não informada'}</small></div>) : <p>Responsáveis não selecionados.</p>}</div></section>
           </div>
           <div className="students-list-heading"><div><span className="students-eyebrow">HISTÓRICO DO ACOMPANHAMENTO</span><h2>Linha do tempo do prontuário</h2><p>Registros pedagógicos organizados do mais recente para o mais antigo.</p></div><span className="student-form-note">{timeline.length} {timeline.length === 1 ? 'registro' : 'registros'}</span></div>
           {timelineWarning && <p className="students-alert students-alert-error" role="status">{timelineWarning}</p>}

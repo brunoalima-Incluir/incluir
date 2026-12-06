@@ -8,6 +8,9 @@ import { createClient } from '@/lib/supabase/client';
 type Student = { id: string; full_name: string; registration_code: string | null; grade: string | null; eligibility_status: string; diagnostic_hypothesis: string | null; support_level: string | null; class_id?: string | null };
 type School = { id:string; name:string; code:string|null; address:string|null; phone:string|null; email:string|null; logo_path:string|null };
 type DocumentRecord = { id: string; file_path: string; file_name: string; mime_type: string; file_size: number; category: string; created_at: string };
+type TimelineRecord = { id: string; status?: string | null; interview_date?: string | null; created_at?: string | null; completed_at?: string | null; started_at?: string | null; stage?: string | null; version_label?: string | null; subject?: string | null; school_year?: string | null; term?: string | null; session_date?: string | null; attendance_status?: string | null; focus_area?: string | null; occurred_at?: string | null; activity_type?: string | null; description?: string | null; observed_at?: string | null; context?: string | null; reporting_period?: string | null; referral_date?: string | null; destination?: string | null };
+type TimelineQueryResult = { data: TimelineRecord[] | null; error: { message: string } | null };
+type TimelineDefinition = { index: number; type: string; href: string; date: (record: TimelineRecord) => string | null | undefined; title: (record: TimelineRecord) => string; detail: (record: TimelineRecord) => string; status: (record: TimelineRecord) => string };
 const categories = [
   { value: 'foto', label: 'Foto do estudante' },
   { value: 'laudo', label: 'Laudo / documento de elegibilidade' },
@@ -49,23 +52,23 @@ export default function StudentDetailsPage() {
       supabase.from('circumstantial_reports').select('id,status,reporting_period,created_at').eq('student_id', studentId),
       supabase.from('referral_records').select('id,status,referral_date,destination,created_at').eq('student_id', studentId),
     ]);
-    const definitions = [
-      {index:0,type:'Anamnese',href:'anamnese',date:(r:any)=>r.interview_date||r.created_at,title:()=> 'Registro de anamnese',detail:()=> 'Informações compartilhadas pela família',status:(r:any)=>r.status||'Registrada'},
-      {index:1,type:'Estudo de Caso',href:'estudo-de-caso',date:(r:any)=>r.completed_at||r.started_at||r.created_at,title:(r:any)=>r.stage||'Estudo de Caso',detail:()=> 'Análise de barreiras, potencialidades e apoios',status:(r:any)=>r.status||'Registrado'},
-      {index:2,type:'PAEE',href:'paee',date:(r:any)=>r.created_at,title:(r:any)=>r.version_label||'Plano de Atendimento Educacional Especializado',detail:()=> 'Planejamento do atendimento especializado',status:(r:any)=>r.status||'Registrado'},
-      {index:3,type:'PEI',href:'pei',date:(r:any)=>r.created_at,title:(r:any)=>r.subject? `PEI · ${r.subject}`:'Plano Educacional Individualizado',detail:(r:any)=>[r.school_year,r.term].filter(Boolean).join(' · ')||'Planejamento curricular',status:(r:any)=>r.status||'Registrado'},
-      {index:4,type:'AEE',href:'../../aee',date:(r:any)=>r.session_date||r.created_at,title:(r:any)=>r.focus_area||'Atendimento Educacional Especializado',detail:()=> 'Registro de sessão de AEE',status:(r:any)=>r.attendance_status||'Realizado'},
-      {index:5,type:'Ensino Colaborativo',href:'../../colaborativo',date:(r:any)=>r.occurred_at||r.created_at,title:(r:any)=>r.activity_type||r.subject||'Registro de colaboração',detail:(r:any)=>r.description||r.subject||'Atuação colaborativa',status:()=> 'Registrado'},
-      {index:6,type:'Observação',href:'../../observacoes',date:(r:any)=>r.observed_at||r.created_at,title:(r:any)=>r.context||'Observação pedagógica',detail:()=> 'Registro de observação',status:()=> 'Registrada'},
-      {index:7,type:'Relatório Circunstanciado',href:'relatorio-circunstanciado',date:(r:any)=>r.created_at,title:(r:any)=>r.reporting_period||'Relatório Circunstanciado',detail:()=> 'Registro de acompanhamento pedagógico',status:(r:any)=>r.status||'Registrado'},
-      {index:8,type:'Encaminhamento',href:'encaminhamento',date:(r:any)=>r.referral_date||r.created_at,title:(r:any)=>r.destination||'Encaminhamento',detail:()=> 'Articulação e providências solicitadas',status:(r:any)=>r.status||'Registrado'},
+    const definitions: TimelineDefinition[] = [
+      {index:0,type:'Anamnese',href:'anamnese',date:(r)=>r.interview_date||r.created_at,title:()=> 'Registro de anamnese',detail:()=> 'Informações compartilhadas pela família',status:(r)=>r.status||'Registrada'},
+      {index:1,type:'Estudo de Caso',href:'estudo-de-caso',date:(r)=>r.completed_at||r.started_at||r.created_at,title:(r)=>r.stage||'Estudo de Caso',detail:()=> 'Análise de barreiras, potencialidades e apoios',status:(r)=>r.status||'Registrado'},
+      {index:2,type:'PAEE',href:'paee',date:(r)=>r.created_at,title:(r)=>r.version_label||'Plano de Atendimento Educacional Especializado',detail:()=> 'Planejamento do atendimento especializado',status:(r)=>r.status||'Registrado'},
+      {index:3,type:'PEI',href:'pei',date:(r)=>r.created_at,title:(r)=>r.subject? `PEI · ${r.subject}`:'Plano Educacional Individualizado',detail:(r)=>[r.school_year,r.term].filter(Boolean).join(' · ')||'Planejamento curricular',status:(r)=>r.status||'Registrado'},
+      {index:4,type:'AEE',href:'../../aee',date:(r)=>r.session_date||r.created_at,title:(r)=>r.focus_area||'Atendimento Educacional Especializado',detail:()=> 'Registro de sessão de AEE',status:(r)=>r.attendance_status||'Realizado'},
+      {index:5,type:'Ensino Colaborativo',href:'../../colaborativo',date:(r)=>r.occurred_at||r.created_at,title:(r)=>r.activity_type||r.subject||'Registro de colaboração',detail:(r)=>r.description||r.subject||'Atuação colaborativa',status:()=> 'Registrado'},
+      {index:6,type:'Observação',href:'../../observacoes',date:(r)=>r.observed_at||r.created_at,title:(r)=>r.context||'Observação pedagógica',detail:()=> 'Registro de observação',status:()=> 'Registrada'},
+      {index:7,type:'Relatório Circunstanciado',href:'relatorio-circunstanciado',date:(r)=>r.created_at,title:(r)=>r.reporting_period||'Relatório Circunstanciado',detail:()=> 'Registro de acompanhamento pedagógico',status:(r)=>r.status||'Registrado'},
+      {index:8,type:'Encaminhamento',href:'encaminhamento',date:(r)=>r.referral_date||r.created_at,title:(r)=>r.destination||'Encaminhamento',detail:()=> 'Articulação e providências solicitadas',status:(r)=>r.status||'Registrado'},
     ];
     const events: {id:string;type:string;date:string;title:string;detail:string;status:string;href:string}[] = [];
     let failed = false;
-    results.forEach((result:any, index:number) => {
+    (results as unknown as TimelineQueryResult[]).forEach((result, index) => {
       if (result.error) { failed = true; return; }
       const def = definitions[index];
-      (result.data||[]).forEach((record:any) => {
+      (result.data ?? []).forEach((record) => {
         const date = def.date(record);
         if (!date) return;
         events.push({id:record.id,type:def.type,date,title:def.title(record),detail:def.detail(record),status:def.status(record),href:`/estudantes/${studentId}/${def.href}`});

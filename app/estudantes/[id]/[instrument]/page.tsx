@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
 type SchoolBrand = { name: string; code: string | null; address: string | null; phone: string | null; email: string | null; logoUrl: string | null };
-type Field = { key: string; label: string; placeholder: string; type?: 'date' | 'text'; required?: boolean };
+type Field = { key: string; label: string; placeholder: string; type?: 'date' | 'text' | 'select'; options?: string[]; required?: boolean };
 type Section = { title: string; description: string; fields: Field[] };
 type Instrument = { title: string; subtitle: string; table: 'case_studies' | 'paee_records' | 'pei_records' | 'circumstantial_reports' | 'referral_records'; statusKey: string; statuses: { value: string; label: string }[]; sections: Section[]; note: string };
 
@@ -19,16 +19,16 @@ const instruments: Record<string, Instrument> = {
       {title:'1. Potencialidades e participação',description:'Registre observações pedagógicas contextualizadas, sem pressupor informações não observadas.',fields:[
         {key:'strengths',label:'Potencialidades, interesses e formas de participação',placeholder:'O que o estudante demonstra, prefere, realiza e utiliza como apoio?'},
         {key:'learning_and_participation',label:'Aprendizagem e participação nos diferentes contextos',placeholder:'Descreva situações observadas na sala comum, AEE e demais ambientes.'},
-        {key:'communication_and_interaction',label:'Comunicação e interação',placeholder:'Formas de comunicação, interação, expressão de escolhas e participação.'},
+        {key:'communication_and_interaction',label:'Comunicação e interação',placeholder:'Selecione a forma predominante.',type:'select',options:['Comunicação oral','Gestos e expressões corporais','Expressões faciais e apontar','Comunicação alternativa e aumentativa (CAA)','Combina diferentes formas de comunicação','Comunicação ainda não identificada','Outra forma / requer observação']},
         {key:'family_and_student_voice',label:'Escuta do estudante e da família',placeholder:'Registre o que foi efetivamente compartilhado.'}
       ]},
       {title:'2. Identificação de barreiras',description:'Considere as barreiras presentes no ambiente e nas práticas, não como características fixas do estudante.',fields:[
-        {key:'accessibility_barriers',label:'Barreiras de acessibilidade e comunicação',placeholder:'Barreiras comunicacionais, tecnológicas, arquitetônicas ou de acesso à informação.'},
+        {key:'accessibility_barriers',label:'Barreiras de acessibilidade e comunicação',placeholder:'Selecione a situação observada.',type:'select',options:['Não foram identificadas até o momento','Comunicação e acesso à informação','Acessibilidade arquitetônica e mobilidade','Acesso a materiais e recursos','Acesso a tecnologias e equipamentos','Mais de uma barreira identificada','Necessita de observação complementar']},
         {key:'curricular_barriers',label:'Barreiras curriculares e pedagógicas',placeholder:'Situações em que propostas, materiais, tempos ou avaliações dificultam o acesso e a participação.'},
         {key:'environmental_barriers',label:'Barreiras atitudinais e do ambiente',placeholder:'Aspectos do ambiente, organização, interações e atitudes que interferem na participação.'}
       ]},
       {title:'3. Apoios e acompanhamento',description:'Documente o que já foi tentado, o que funcionou e como será acompanhado.',fields:[
-        {key:'supports_and_resources',label:'Apoios, recursos e acessibilizações necessários',placeholder:'Apoios pedagógicos, recursos de acessibilidade e tecnologias assistivas.'},
+        {key:'supports_and_resources',label:'Apoios, recursos e acessibilizações necessários',placeholder:'Selecione o apoio principal previsto.',type:'select',options:['A definir após observação','Materiais acessíveis e recursos visuais','Comunicação alternativa e aumentativa','Tecnologia assistiva','Adequação de materiais e atividades','Apoio à mobilidade e acessibilidade física','Mediação e apoio à organização da rotina','Combinação de diferentes apoios']},
         {key:'strategies_already_tried',label:'Estratégias já utilizadas e resultados observados',placeholder:'Descreva estratégias e resultados sem generalizações.'},
         {key:'monitoring_plan',label:'Encaminhamentos e plano de acompanhamento',placeholder:'Ações, responsáveis envolvidos e aspectos a observar.'},
         {key:'observations',label:'Síntese do estudo',placeholder:'Síntese pedagógica baseada nos registros.'},
@@ -45,8 +45,8 @@ const instruments: Record<string, Instrument> = {
       {title:'1. Síntese pedagógica e habilidades',description:'Utilize as informações do Estudo de Caso e os registros observados.',fields:[
         {key:'version_label',label:'Identificação / período do PAEE',placeholder:'Ex.: PAEE – 1º semestre de 2027'},
         {key:'academic_skills',label:'Habilidades acadêmicas',placeholder:'Leitura, escrita, matemática e outras aprendizagens observadas.'},
-        {key:'social_affective_skills',label:'Habilidades sociais e afetivas',placeholder:'Interação, vínculos, participação, expressão e autorregulação observadas.'},
-        {key:'daily_living_organization',label:'Vida diária e organização',placeholder:'Autonomia, organização, mobilidade e participação na rotina escolar.'},
+        {key:'social_affective_skills',label:'Habilidades sociais e afetivas',placeholder:'Selecione a descrição que melhor representa as observações atuais.',type:'select',options:['Interage com diferentes colegas e adultos','Interage com grupo restrito de colegas','Interage principalmente com adultos','Prefere atividades individuais em alguns contextos','Interação varia conforme ambiente e proposta','Ainda não há informações suficientes']},
+        {key:'daily_living_organization',label:'Vida diária e organização',placeholder:'Selecione a condição observada na rotina escolar.',type:'select',options:['Realiza a rotina com autonomia','Realiza com apoio pontual','Necessita de apoio frequente','Necessita de apoio contínuo','Autonomia varia conforme a atividade','Ainda não há informações suficientes']},
         {key:'communication_participation',label:'Comunicação e participação',placeholder:'Formas de comunicação e recursos que ampliam a participação.'}
       ]},
       {title:'2. Objetivos, apoios e estratégias',description:'Defina objetivos pedagógicos possíveis de acompanhar e estratégias vinculadas às necessidades identificadas.',fields:[
@@ -227,7 +227,7 @@ export default function StudentInstrumentPage() {
       </article>
       <form className="anamnesis-form" onSubmit={save}>
         <section className="anamnesis-meta"><label className="student-field">Situação do documento<select value={status} onChange={event=>setStatus(event.target.value)}>{instrument.statuses.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label></section>
-        {instrument.sections.map(section=><section className="anamnesis-section" key={section.title}><div className="anamnesis-section-heading"><h2>{section.title}</h2><p>{section.description}</p></div><div className="anamnesis-fields">{section.fields.map(field=><label className="student-field" key={field.key}>{field.label}{field.type==='date'?<input type="date" value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)}/>:<textarea rows={4} value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)} placeholder={field.placeholder}/>}</label>)}</div></section>)}
+        {instrument.sections.map(section=><section className="anamnesis-section" key={section.title}><div className="anamnesis-section-heading"><h2>{section.title}</h2><p>{section.description}</p></div><div className="anamnesis-fields">{section.fields.map(field=><label className="student-field" key={field.key}>{field.label}{field.type==='date'?<input type="date" value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)}/>:field.type==='select'?<select value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)}><option value="">Selecione uma opção</option>{(field.options||[]).map(option=><option key={option} value={option}>{option}</option>)}</select>:<textarea rows={4} value={values[field.key]||''} onChange={event=>update(field.key,event.target.value)} placeholder={field.placeholder}/>}</label>)}</div></section>)}
         <div className="anamnesis-actions"><button className="students-secondary-button" type="button" onClick={()=>router.push('/estudantes/'+studentId)}>Voltar ao prontuário</button><button className="students-primary-button" type="submit" disabled={saving}>{saving?'Salvando…':'Salvar documento'}</button></div>
       </form>
       {error&&<p className="students-alert students-alert-error" role="alert">{error}</p>}{message&&<p className="students-alert students-alert-success" role="status">{message}</p>}

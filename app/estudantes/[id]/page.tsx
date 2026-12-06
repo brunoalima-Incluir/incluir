@@ -27,6 +27,54 @@ export default function StudentDetailsPage() {
   const [category, setCategory] = useState('outro');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [timeline, setTimeline] = useState<{id:string;type:string;date:string;title:string;detail:string;status:string;href:string}[]>([]);
+  const [timelineLoading, setTimelineLoading] = useState(true);
+  const [timelineWarning, setTimelineWarning] = useState('');
+
+  const loadTimeline = useCallback(async () => {
+    setTimelineLoading(true);
+    setTimelineWarning('');
+    const supabase = createClient();
+    const results = await Promise.all([
+      supabase.from('anamnesis_records').select('id,status,interview_date,created_at').eq('student_id', studentId),
+      supabase.from('case_studies').select('id,status,stage,started_at,completed_at,created_at').eq('student_id', studentId),
+      supabase.from('paee_records').select('id,status,version_label,created_at').eq('student_id', studentId),
+      supabase.from('pei_records').select('id,status,subject,school_year,term,created_at').eq('student_id', studentId),
+      supabase.from('aee_sessions').select('id,session_date,attendance_status,focus_area,created_at').eq('student_id', studentId),
+      supabase.from('collaborations').select('id,occurred_at,activity_type,subject,description,created_at').eq('student_id', studentId),
+      supabase.from('observation_records').select('id,observed_at,context,created_at').eq('student_id', studentId),
+      supabase.from('circumstantial_reports').select('id,status,reporting_period,created_at').eq('student_id', studentId),
+      supabase.from('referral_records').select('id,status,referral_date,destination,created_at').eq('student_id', studentId),
+    ]);
+    const definitions = [
+      {index:0,type:'Anamnese',href:'anamnese',date:(r:any)=>r.interview_date||r.created_at,title:()=> 'Registro de anamnese',detail:()=> 'Informações compartilhadas pela família',status:(r:any)=>r.status||'Registrada'},
+      {index:1,type:'Estudo de Caso',href:'estudo-de-caso',date:(r:any)=>r.completed_at||r.started_at||r.created_at,title:(r:any)=>r.stage||'Estudo de Caso',detail:()=> 'Análise de barreiras, potencialidades e apoios',status:(r:any)=>r.status||'Registrado'},
+      {index:2,type:'PAEE',href:'paee',date:(r:any)=>r.created_at,title:(r:any)=>r.version_label||'Plano de Atendimento Educacional Especializado',detail:()=> 'Planejamento do atendimento especializado',status:(r:any)=>r.status||'Registrado'},
+      {index:3,type:'PEI',href:'pei',date:(r:any)=>r.created_at,title:(r:any)=>r.subject? `PEI · ${r.subject}`:'Plano Educacional Individualizado',detail:(r:any)=>[r.school_year,r.term].filter(Boolean).join(' · ')||'Planejamento curricular',status:(r:any)=>r.status||'Registrado'},
+      {index:4,type:'AEE',href:'../../aee',date:(r:any)=>r.session_date||r.created_at,title:(r:any)=>r.focus_area||'Atendimento Educacional Especializado',detail:()=> 'Registro de sessão de AEE',status:(r:any)=>r.attendance_status||'Realizado'},
+      {index:5,type:'Ensino Colaborativo',href:'../../colaborativo',date:(r:any)=>r.occurred_at||r.created_at,title:(r:any)=>r.activity_type||r.subject||'Registro de colaboração',detail:(r:any)=>r.description||r.subject||'Atuação colaborativa',status:()=> 'Registrado'},
+      {index:6,type:'Observação',href:'../../observacoes',date:(r:any)=>r.observed_at||r.created_at,title:(r:any)=>r.context||'Observação pedagógica',detail:()=> 'Registro de observação',status:()=> 'Registrada'},
+      {index:7,type:'Relatório Circunstanciado',href:'relatorio-circunstanciado',date:(r:any)=>r.created_at,title:(r:any)=>r.reporting_period||'Relatório Circunstanciado',detail:()=> 'Registro de acompanhamento pedagógico',status:(r:any)=>r.status||'Registrado'},
+      {index:8,type:'Encaminhamento',href:'encaminhamento',date:(r:any)=>r.referral_date||r.created_at,title:(r:any)=>r.destination||'Encaminhamento',detail:()=> 'Articulação e providências solicitadas',status:(r:any)=>r.status||'Registrado'},
+    ];
+    const events: {id:string;type:string;date:string;title:string;detail:string;status:string;href:string}[] = [];
+    let failed = false;
+    results.forEach((result:any, index:number) => {
+      if (result.error) { failed = true; return; }
+      const def = definitions[index];
+      (result.data||[]).forEach((record:any) => {
+        const date = def.date(record);
+        if (!date) return;
+        events.push({id:record.id,type:def.type,date,title:def.title(record),detail:def.detail(record),status:def.status(record),href:`/estudantes/${studentId}/${def.href}`});
+      });
+    });
+    events.sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime());
+    setTimeline(events);
+    if (failed) setTimelineWarning('Alguns registros não puderam ser consultados. A linha do tempo pode estar incompleta.');
+    setTimelineLoading(false);
+  }, [studentId]);
+
+  useEffect(() => { void loadTimeline(); }, [loadTimeline]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -158,6 +206,11 @@ export default function StudentDetailsPage() {
             <Link href={`/estudantes/${studentId}/relatorio-circunstanciado`}><strong>Relatório Circunstanciado</strong><span>Acompanhamento pedagógico e evidências →</span></Link>
             <Link href={`/estudantes/${studentId}/encaminhamento`}><strong>Encaminhamento</strong><span>Articulações e providências solicitadas →</span></Link>
           </div>
+        </section>
+        <section className="student-timeline-panel">
+          <div className="students-list-heading"><div><span className="students-eyebrow">HISTÓRICO DO ACOMPANHAMENTO</span><h2>Linha do tempo do prontuário</h2><p>Registros pedagógicos organizados do mais recente para o mais antigo.</p></div><span className="student-form-note">{timeline.length} {timeline.length === 1 ? 'registro' : 'registros'}</span></div>
+          {timelineWarning && <p className="students-alert students-alert-error" role="status">{timelineWarning}</p>}
+          {timelineLoading ? <div className="students-empty">Carregando histórico…</div> : timeline.length === 0 ? <div className="students-empty"><strong>Nenhum registro encontrado</strong><p>Quando houver registros de AEE, Ensino Colaborativo ou instrumentos pedagógicos, eles aparecerão aqui.</p></div> : <ol className="student-timeline-list">{timeline.map((event) => <li className="student-timeline-item" key={event.type + event.id}><span className="student-timeline-dot" aria-hidden="true" /><div className="student-timeline-content"><div className="student-timeline-meta"><strong>{event.type}</strong><time dateTime={event.date}>{new Date(event.date).toLocaleDateString('pt-BR')}</time></div><h3>{event.title}</h3><p>{event.detail}</p><div className="student-timeline-bottom"><span>{event.status.replaceAll('_',' ')}</span><Link href={event.href}>Abrir registro →</Link></div></div></li>)}</ol>}
         </section>
       </> : <section className="students-list-panel"><div className="students-empty"><strong>Cadastro não encontrado</strong><p>Volte à lista e selecione um estudante cadastrado.</p><Link href="/estudantes" className="students-back">Ir para estudantes</Link></div></section>}
       <p className="students-safety-note"><strong>Privacidade:</strong> documentos de estudantes podem conter dados pessoais sensíveis. Utilize somente arquivos fictícios durante os testes e não compartilhe links de acesso.</p>

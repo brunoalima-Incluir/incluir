@@ -122,7 +122,6 @@ export default function DigitalAeeRecordPage() {
         <header className="aee-dossier-school">
           {logoUrl&&<img src={logoUrl} alt="Logotipo da unidade escolar"/>}
           <div><strong>{school?.name||'Unidade escolar não identificada'}</strong>{school?.code&&<span>Código SEDUC: {school.code}</span>}{school?.address&&<span>{school.address}</span>}{(school?.phone||school?.email)&&<span>{[school.phone,school.email].filter(Boolean).join(' · ')}</span>}</div>
-          <div className="aee-dossier-brand">INCLUir<br/><small>Gestão da Educação Especial</small></div>
         </header>
         <div className="aee-dossier-title"><h2>PRONTUÁRIO DIGITAL AEE</h2><p>Registro pedagógico individual · Documento de acompanhamento escolar</p></div>
         <section className="aee-dossier-student">

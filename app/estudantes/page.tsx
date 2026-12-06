@@ -31,6 +31,7 @@ export default function StudentsPage() {
   const [caseStatuses, setCaseStatuses] = useState<Record<string, string>>({});
   const [paeeStatuses, setPaeeStatuses] = useState<Record<string, string>>({});
   const [peiStatuses, setPeiStatuses] = useState<Record<string, string>>({});
+  const [instrumentLoadError, setInstrumentLoadError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -57,6 +58,7 @@ export default function StudentsPage() {
     ]);
     const { data, error: queryError } = studentResult;
     setClasses((classResult.data ?? []) as ClassOption[]);
+    setInstrumentLoadError(caseResult.error || paeeResult.error || peiResult.error ? 'Não foi possível consultar todos os instrumentos. Os status abaixo não devem ser interpretados como ausência de registros. Atualize a página ou verifique as permissões.' : '');
     const latestByStudent = (rows: InstrumentStatus[] | null) => {
       const map: Record<string,string> = {};
       for (const row of rows ?? []) if (!map[row.student_id]) map[row.student_id] = row.status;
@@ -163,7 +165,7 @@ export default function StudentsPage() {
       </section>
       <section className="student-pending-panel">
         <div className="students-list-heading"><div><span className="students-eyebrow">ACOMPANHAMENTO INDIVIDUAL</span><h2>Pendências por estudante</h2><p>Situação do registro mais recente de cada instrumento. A ausência de registro aparece como “Não iniciado”.</p></div><span className="student-form-note">{students.length} estudante(s)</span></div>
-        {loading ? <div className="students-empty">Carregando pendências…</div> : students.length === 0 ? <div className="students-empty">Cadastre estudantes para visualizar o acompanhamento documental.</div> : <div className="student-pending-list">{filteredStudents.map((student) => {
+        {loading ? <div className="students-empty">Carregando pendências…</div> : instrumentLoadError ? <p className="students-alert students-alert-error" role="alert">{instrumentLoadError}</p> : students.length === 0 ? <div className="students-empty">Cadastre estudantes para visualizar o acompanhamento documental.</div> : <div className="student-pending-list">{filteredStudents.map((student) => {
           const caseStatus = caseStatuses[student.id] || 'nao_iniciado';
           const paeeStatus = paeeStatuses[student.id] || 'nao_iniciado';
           const peiStatus = peiStatuses[student.id] || 'nao_iniciado';

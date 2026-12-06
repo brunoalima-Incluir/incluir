@@ -163,7 +163,7 @@ export default function StudentsPage() {
         <div><span className="students-summary-label">Elegíveis</span><strong>{students.filter((student) => student.eligibility_status === 'elegivel').length}</strong></div>
         <div><span className="students-summary-label">Em investigação</span><strong>{students.filter((student) => student.eligibility_status === 'em_investigacao').length}</strong></div>
       </section>
-      <section className="student-pending-panel">
+      <section className="student-pending-panel" id="pendencias">
         <div className="students-list-heading"><div><span className="students-eyebrow">ACOMPANHAMENTO INDIVIDUAL</span><h2>Pendências por estudante</h2><p>Situação do registro mais recente de cada instrumento. A ausência de registro aparece como “Não iniciado”.</p></div><span className="student-form-note">{students.length} estudante(s)</span></div>
         {loading ? <div className="students-empty">Carregando pendências…</div> : instrumentLoadError ? <p className="students-alert students-alert-error" role="alert">{instrumentLoadError}</p> : students.length === 0 ? <div className="students-empty">Cadastre estudantes para visualizar o acompanhamento documental.</div> : <div className="student-pending-list">{filteredStudents.map((student) => {
           const caseStatus = caseStatuses[student.id] || 'nao_iniciado';

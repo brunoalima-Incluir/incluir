@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import DocumentSigners from '@/components/DocumentSigners';
+import InstitutionalPrintHeader from '@/components/InstitutionalPrintHeader';
 
 type Student = { id: string; full_name: string; grade: string | null; registration_code: string | null; class_id: string | null };
 type SchoolBrand = { name: string; code: string | null; address: string | null; phone: string | null; email: string | null; logoUrl: string | null };
@@ -167,9 +168,7 @@ export default function AnamnesisPage() {
         </section>
         <div className="anamnesis-intro"><strong>Registro de informações compartilhadas pela família</strong><p>A anamnese reúne relatos e informações para compreender o contexto do estudante e planejar apoios. Não é instrumento de diagnóstico. Preencha apenas o que foi informado; deixe em branco o que não foi perguntado ou não se aplica.</p></div>
         <article className="print-document" aria-label="Documento para impressão">
-          <header className="print-document-header">
-            {schoolBrand?.logoUrl && <img className="print-school-logo" src={schoolBrand.logoUrl} alt="Logotipo da unidade escolar"/>}
-          </header>
+          <InstitutionalPrintHeader school={schoolBrand}/>
           <section className="print-student-identification">
             <h2>Identificação do estudante</h2>
             <p><strong>Estudante:</strong> {student.full_name}</p>

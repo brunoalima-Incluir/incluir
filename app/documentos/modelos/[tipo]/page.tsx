@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -13,9 +13,13 @@ type Field = { key: string; label: string; placeholder?: string; type?: 'text' |
 
 const templates: Record<string, { title: string; subtitle: string; fields: Field[] }> = {
   memorando: { title: 'Memorando', subtitle: 'Comunicação administrativa interna', fields: [
-    {key:'number',label:'Número do memorando',placeholder:'Ex.: 01/2026'}, {key:'recipient',label:'Destinatário',placeholder:'Nome, função ou setor'},
-    {key:'sender',label:'Remetente',placeholder:'Nome e função'}, {key:'subject',label:'Assunto',placeholder:'Assunto do memorando'},
-    {key:'date',label:'Data',type:'date'}, {key:'content',label:'Texto do memorando',type:'textarea',placeholder:'Apresente a solicitação, comunicação ou informação de forma objetiva.'}
+    {key:'recipient',label:'Destinatário',placeholder:'Nome, função ou setor'},
+    {key:'sender',label:'Remetente',placeholder:'Nome e função'},
+    {key:'subject',label:'Assunto',placeholder:'Assunto do memorando'},
+    {key:'content',label:'Texto do memorando',type:'textarea',placeholder:'Digite o texto do memorando.'},
+    {key:'location',label:'Local',placeholder:'Município / unidade escolar'},
+    {key:'date',label:'Data',type:'date'},
+    {key:'signature',label:'Assinatura',placeholder:'Nome completo e função'}
   ]},
   'declaracao-comparecimento': { title:'Declaração de Comparecimento', subtitle:'Comprovação de presença na unidade escolar', fields:[
     {key:'person',label:'Nome da pessoa que compareceu',placeholder:'Nome completo'}, {key:'document',label:'Documento (opcional)',placeholder:'RG ou outro identificador, se necessário'},
@@ -72,7 +76,7 @@ export default function DocumentTemplatePage() {
   const [logoUrl,setLogoUrl] = useState('');
   const [selectedSigners,setSelectedSigners] = useState<{id:string;full_name:string;role:string|null}[]>([]);
   const [values,setValues] = useState<Record<string,string>>({});
-  const [loading,setLoading] = useState(true);
+  const [loading,setLoading] = useState(true);\n  const [memoHtml,setMemoHtml] = useState('');\n  const [memoFont,setMemoFont] = useState('Arial');\n  const memoEditor = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -147,7 +151,11 @@ export default function DocumentTemplatePage() {
     <section className="student-form no-print">
       <div className="student-form-heading"><div><h2>Preenchimento do documento</h2><p>Os campos são editáveis. Revise as informações e as assinaturas antes da emissão.</p></div></div>
       <div className="student-form-grid">
-        {template.fields.map(field=><label className={`student-field ${field.type==='textarea'?'student-field-wide':''}`} key={field.key}>{field.label}
+        {template.fields.map(field=>slug==='memorando' && field.key==='content' ? <div className="student-field student-field-wide" key={field.key}><span>{field.label}</span><div className="memo-toolbar">
+          <button type="button" onClick={()=>document.execCommand('bold') } title="Negrito"><b>B</b></button><button type="button" onClick={()=>document.execCommand('italic')} title="Itálico"><i>I</i></button><button type="button" onClick={()=>document.execCommand('underline')} title="Sublinhado"><u>U</u></button>
+          <select aria-label="Fonte" value={memoFont} onChange={e=>{setMemoFont(e.target.value);document.execCommand('fontName',false,e.target.value);}}><option>Arial</option><option>Calibri</option><option>Times New Roman</option><option>Verdana</option><option>Georgia</option></select>
+          <span className="memo-font-size">11 pt</span>
+        </div><div ref={memoEditor} className="memo-editor" contentEditable suppressContentEditableWarning onInput={e=>setMemoHtml(e.currentTarget.innerHTML)} data-placeholder={field.placeholder}/></div> : <label className={`student-field ${field.type==='textarea'?'student-field-wide':''}`} key={field.key}>{field.label}
           {field.type==='textarea'?<textarea rows={4} value={values[field.key]??''} placeholder={field.placeholder} onChange={e=>update(field.key,e.target.value)}/>:field.type==='select'?<select value={values[field.key]??''} onChange={e=>update(field.key,e.target.value)}><option value="">Selecione</option>{field.options?.map(option=><option key={option}>{option}</option>)}</select>:<input type={field.type==='date'?'date':field.type==='time'?'time':'text'} value={values[field.key]??''} placeholder={field.placeholder} onChange={e=>update(field.key,e.target.value)}/>}
         </label>)}
       </div>
@@ -156,14 +164,19 @@ export default function DocumentTemplatePage() {
     <article className="template-print-sheet">
       <InstitutionalPrintHeader school={school ? {...school,logoUrl} : null}/>
       <div className="template-print-title"><h1>{template.title}</h1><p>{template.subtitle}</p></div>
-      {template.fields.map(field=><section className="template-print-field" key={field.key}><strong>{field.label}</strong><p>{displayValue(field)}</p></section>)}
+      {slug==='memorando' ? <>
+        {(['recipient','sender','subject'] as const).map(key=>{const field=template.fields.find(item=>item.key===key)!;return <section className="memo-print-meta" key={key}><strong>{field.label}:</strong> {displayValue(field)}</section>;})}
+        <section className="memo-print-body" dangerouslySetInnerHTML={{__html:memoHtml}}/>
+        <p className="template-print-date">{values.location || '________________________'}, {values.date ? new Date(values.date+'T12:00:00').toLocaleDateString('pt-BR') : '____/____/________'}</p>
+        <section className="memo-print-signature"><span></span><strong>{values.signature || '________________________________'}</strong></section>
+      </> : template.fields.map(field=><section className="template-print-field" key={field.key}><strong>{field.label}</strong><p>{displayValue(field)}</p></section>)}
       <p className="template-print-date">{school?.address || ''} — {new Date().toLocaleDateString('pt-BR')}</p>
       <section className="template-print-signatures"><h2>Responsáveis e assinaturas</h2><div className="template-print-signature-grid">{selectedSigners.length ? selectedSigners.map(person=><div className="template-print-signature" key={person.id}><span></span><strong>{person.full_name}</strong><small>{person.role || 'Função não informada'}</small></div>) : <p>Responsáveis não selecionados para este documento.</p>}</div></section>
       <p className="template-print-note">Documento gerado como modelo editável. Conferir os dados institucionais e as normas internas antes de assinar ou protocolar.</p>
     </article>
     <style jsx>{`
       .template-print-sheet{display:none;background:#fff;color:#172b3d}
-      .template-institution-preview{display:flex;align-items:center;gap:16px;padding:14px;border:1px solid #dce5e8;border-radius:12px;margin-bottom:14px}.template-institution-preview img{width:76px;height:76px;object-fit:contain}.template-institution-preview div{display:grid;gap:4px}.template-institution-preview span{font-size:12px;color:#64748b}.template-logo-missing{font-size:11px;color:#b45309;padding:10px;border:1px dashed #d97706;border-radius:8px}
+      .memo-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;background:#f1f5f9;border:1px solid #dbe3ea;border-bottom:0;border-radius:8px 8px 0 0}.memo-toolbar button{min-width:34px;height:32px;border:1px solid #cbd5e1;border-radius:5px;background:white;color:#1e293b;cursor:pointer}.memo-toolbar select{height:32px;border:1px solid #cbd5e1;border-radius:5px;background:white;padding:0 8px}.memo-font-size{font-size:12px;color:#475569;padding:0 8px}.memo-editor{min-height:340px;padding:14px;border:1px solid #cbd5e1;border-radius:0 0 8px 8px;background:#fff;color:#172b3d;font-family:Arial,sans-serif;font-size:11pt;line-height:1.5;outline:none}.memo-editor:empty:before{content:attr(data-placeholder);color:#94a3b8}.template-institution-preview{display:flex;align-items:center;gap:16px;padding:14px;border:1px solid #dce5e8;border-radius:12px;margin-bottom:14px}.template-institution-preview img{width:76px;height:76px;object-fit:contain}.template-institution-preview div{display:grid;gap:4px}.template-institution-preview span{font-size:12px;color:#64748b}.template-logo-missing{font-size:11px;color:#b45309;padding:10px;border:1px dashed #d97706;border-radius:8px}
       @media print{
         @page{size:A4;margin:18mm}
         body{background:#fff!important}
@@ -172,10 +185,10 @@ export default function DocumentTemplatePage() {
         .template-print-sheet{display:block!important;font-family:Arial,sans-serif;font-size:11pt;line-height:1.45}
         .template-print-header{display:flex;justify-content:center;align-items:center;margin:0 0 24px;padding:0;border:0;text-align:center}
         .template-print-header img{display:block;width:auto;height:auto;max-width:180px;max-height:100px;object-fit:contain}
-        .template-print-title{text-align:center;margin:22px 0}
+        .memo-print-meta{margin:0 0 10px;font-size:11pt}.memo-print-body{min-height:240px;margin:26px 0;font-size:11pt;line-height:1.5;white-space:normal}.memo-print-body:empty{min-height:280px}.memo-print-date{text-align:right;margin-top:30px}.memo-print-signature{width:280px;margin:65px auto 0;text-align:center;display:flex;flex-direction:column;gap:7px}.memo-print-signature span{border-top:1px solid #334155}.template-print-title{text-align:center;margin:22px 0}
         .template-print-title h1{font-size:15pt;text-transform:uppercase;margin:0}
         .template-print-title p{font-size:10pt;color:#475569}
-        .template-print-field{margin:13px 0;break-inside:avoid}
+        .template-print-sheet:has(.memo-print-body) .template-print-title{text-align:center;margin:0 0 26px}.template-print-sheet:has(.memo-print-body) .memo-print-body{min-height:250px}.template-print-field{margin:13px 0;break-inside:avoid}
         .template-print-field strong{font-size:10pt}
         .template-print-field p{white-space:pre-wrap;margin:4px 0 0;min-height:18px}
         .template-print-date{text-align:right;margin-top:30px}

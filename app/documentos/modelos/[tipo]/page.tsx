@@ -76,7 +76,10 @@ export default function DocumentTemplatePage() {
   const [logoUrl,setLogoUrl] = useState('');
   const [selectedSigners,setSelectedSigners] = useState<{id:string;full_name:string;role:string|null}[]>([]);
   const [values,setValues] = useState<Record<string,string>>({});
-  const [loading,setLoading] = useState(true);\n  const [memoHtml,setMemoHtml] = useState('');\n  const [memoFont,setMemoFont] = useState('Arial');\n  const memoEditor = useRef<HTMLDivElement>(null);
+  const [loading,setLoading] = useState(true);
+  const [memoHtml,setMemoHtml] = useState('');
+  const [memoFont,setMemoFont] = useState('Arial');
+  const memoEditor = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;

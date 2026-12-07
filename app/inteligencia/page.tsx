@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
 type StudentDocument = { id:string; student_id:string; file_path:string; file_name:string; file_size:number; created_at:string; students?: { full_name:string } | null };
@@ -25,9 +24,8 @@ const destination=(studentId:string,target:string,importId:string)=>target==='an
   : `/estudantes/${studentId}/${target}?importId=${importId}`;
 
 export default function InteligenciaPage(){
-  const searchParams=useSearchParams();
   const supabase=useMemo(()=>createClient(),[]);
-  const studentFilter=searchParams.get('studentId');
+  const [studentFilter,setStudentFilter]=useState<string|null>(null);
   const [documents,setDocuments]=useState<StudentDocument[]>([]);
   const [history,setHistory]=useState<ImportHistory[]>([]);
   const [selectedDocumentId,setSelectedDocumentId]=useState('');
@@ -58,10 +56,12 @@ export default function InteligenciaPage(){
     setLoading(false);
   },[supabase,selectedDocumentId,studentFilter]);
 
+  useEffect(()=>{setStudentFilter(new URLSearchParams(window.location.search).get('studentId'));},[]);
   useEffect(()=>{void load();},[load]);
 
   useEffect(()=>{
-    const importId=searchParams.get('importId');
+    const params=new URLSearchParams(window.location.search);
+    const importId=params.get('importId');
     if(!importId)return;
     let active=true;
     void (async()=>{
@@ -73,7 +73,7 @@ export default function InteligenciaPage(){
       setTarget(data.target_instrument);
     })();
     return()=>{active=false;};
-  },[searchParams,supabase]);
+  },[supabase]);
 
   async function analyze(){
     const document=documents.find(item=>item.id===selectedDocumentId);

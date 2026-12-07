@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import DocumentSigners from '@/components/DocumentSigners';
 import InstitutionalPrintHeader from '@/components/InstitutionalPrintHeader';
@@ -52,6 +52,8 @@ const sections: { title: string; description: string; fields: { key: keyof FormD
 
 export default function AnamnesisPage() {
   const params = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
+  const importId = searchParams.get('importId');
   const studentId = params.id;
   const [student, setStudent] = useState<Student | null>(null);
   const [schoolBrand, setSchoolBrand] = useState<SchoolBrand | null>(null);
@@ -94,19 +96,31 @@ export default function AnamnesisPage() {
     } else setSchoolBrand(null);
     const { data: record, error: recordError } = await supabase
       .from('anamnesis_records').select('*').eq('student_id', studentId).maybeSingle();
+    const nextForm = { ...emptyForm };
     if (recordError) {
       setError('Não foi possível carregar a anamnese.');
     } else if (record) {
       setRecordId(record.id);
-      const nextForm = { ...emptyForm };
       (Object.keys(nextForm) as (keyof FormData)[]).forEach((key) => {
         nextForm[key] = record[key] ?? '';
       });
-      setForm(nextForm);
       setStatus(record.status);
     }
+    if(importId){
+      const {data:importRow}=await supabase.from('document_imports').select('target_instrument,suggested_fields').eq('id',importId).eq('student_id',studentId).maybeSingle();
+      if(importRow?.target_instrument==='anamnese'){
+        const suggestions=importRow.suggested_fields as {fields?:{key:string;value:string}[]};
+        (suggestions.fields??[]).forEach(item=>{
+          if(Object.prototype.hasOwnProperty.call(nextForm,item.key) && !nextForm[item.key as keyof FormData]?.trim()){
+            nextForm[item.key as keyof FormData]=item.value;
+          }
+        });
+        setMessage('Sugestões da IA carregadas nos campos vazios. Revise cada informação antes de salvar.');
+      }
+    }
+    setForm(nextForm);
     setLoading(false);
-  }, [studentId]);
+  }, [studentId,importId]);
 
   useEffect(() => { void loadData(); }, [loadData]);
 
@@ -139,6 +153,7 @@ export default function AnamnesisPage() {
       return;
     }
     setRecordId(savedRecord.id);
+    if(importId){await supabase.from('document_imports').update({status:'aplicado',applied_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',importId);}
     setStatus(nextStatus);
     setMessage(nextStatus === 'concluida' ? 'Anamnese marcada como concluída.' : 'Rascunho salvo com sucesso.');
     setSaving(false);

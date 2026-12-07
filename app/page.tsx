@@ -35,6 +35,7 @@ const modules = [
   { icon: '▤', title: 'Relatórios Semanais', description: 'Ações realizadas, pendências e encaminhamentos.', href: '/modulos/relatorios', label: 'Criar relatório' },
   { icon: '▣', title: 'Solicitações', description: 'Pedidos de apoio, encaminhamentos e devolutivas.', href: '/modulos/solicitacoes', label: 'Acompanhar solicitações' },
   { icon: '▧', title: 'Documentos e PDFs', description: 'Arquivos dos estudantes e emissão de documentos A4.', href: '/documentos', label: 'Abrir central' },
+  { icon: '✦', title: 'INCLUir Inteligência', description: 'Importação de PDFs, leitura assistida por IA e sugestões para os instrumentos pedagógicos.', href: '/inteligencia', label: 'Analisar documentos' },
 ];
 
 const emptyStats: DashboardStats = { students: 0, eligible: 0, underReview: 0, anamneses: 0, completedAnamneses: 0, aeeSessions: 0, collaborations: 0, observations: 0, resources: 0, pendingRequests: 0, caseStudies: 0, completedCaseStudies: 0, paeeRecords: 0, completedPaee: 0, peiRecords: 0, completedPei: 0 };
@@ -125,6 +126,7 @@ export default function Home() {
         <Link className="nav-item" href="/modulos/biblioteca">▧ <span>Biblioteca</span></Link>
         <Link className="nav-item" href="/modulos/agenda">◷ <span>Agenda</span></Link>
         <Link className="nav-item" href="/documentos">▣ <span>Documentos</span></Link>
+        <Link className="nav-item" href="/inteligencia">✦ <span>INCLUir Inteligência</span></Link>
         <Link className="nav-item" href="/configuracoes">⚙ <span>Configurações</span></Link>
         <a className="nav-item" href="#indicadores">▤ <span>Indicadores</span></a>
         <a className="nav-item" href="#fluxo-documental">✓ <span>Fluxo documental</span></a>

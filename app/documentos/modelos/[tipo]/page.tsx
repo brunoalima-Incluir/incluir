@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import DocumentSigners from '@/components/DocumentSigners';
+import InstitutionalPrintHeader from '@/components/InstitutionalPrintHeader';
 
 type Student = { id: string; full_name: string; grade: string | null; class_id: string | null };
 type School = { id: string; name: string; code: string | null; address: string | null; phone: string | null; email: string | null; logo_path: string | null };
@@ -153,7 +154,7 @@ export default function DocumentTemplatePage() {
     </section>
     <section className="no-print"><DocumentSigners documentId={null} documentType={slug} draft onChange={setSelectedSigners}/></section>
     <article className="template-print-sheet">
-      <header className="template-print-header">{logoUrl&&<img src={logoUrl} alt="Logotipo da unidade escolar"/>}</header>
+      <InstitutionalPrintHeader school={school ? {...school,logoUrl} : null}/>
       <div className="template-print-title"><h1>{template.title}</h1><p>{template.subtitle}</p></div>
       {template.fields.map(field=><section className="template-print-field" key={field.key}><strong>{field.label}</strong><p>{displayValue(field)}</p></section>)}
       <p className="template-print-date">{school?.address || ''} — {new Date().toLocaleDateString('pt-BR')}</p>

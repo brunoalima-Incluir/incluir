@@ -170,7 +170,7 @@ export default function DocumentTemplatePage() {
         <p className="template-print-date">{values.location || '________________________'}, {values.date ? new Date(values.date+'T12:00:00').toLocaleDateString('pt-BR') : '____/____/________'}</p>
         <section className="memo-print-signature"><span></span><strong>{values.signature || '________________________________'}</strong></section>
       </> : template.fields.map(field=><section className="template-print-field" key={field.key}><strong>{field.label}</strong><p>{displayValue(field)}</p></section>)}
-      <p className="template-print-date">{school?.address || ''} — {new Date().toLocaleDateString('pt-BR')}</p>
+      {slug!=='memorando' && <p className="template-print-date">{school?.address || ''} — {new Date().toLocaleDateString('pt-BR')}</p>}
       <section className="template-print-signatures"><h2>Responsáveis e assinaturas</h2><div className="template-print-signature-grid">{selectedSigners.length ? selectedSigners.map(person=><div className="template-print-signature" key={person.id}><span></span><strong>{person.full_name}</strong><small>{person.role || 'Função não informada'}</small></div>) : <p>Responsáveis não selecionados para este documento.</p>}</div></section>
       <p className="template-print-note">Documento gerado como modelo editável. Conferir os dados institucionais e as normas internas antes de assinar ou protocolar.</p>
     </article>

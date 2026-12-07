@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import DocumentSigners from '@/components/DocumentSigners';
 import InstitutionalPrintHeader from '@/components/InstitutionalPrintHeader';
@@ -210,6 +210,8 @@ const instruments: Record<string, Instrument> = {
 export default function StudentInstrumentPage() {
   const params = useParams<{id:string; instrument:string}>();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const importId = searchParams.get('importId');
   const studentId = params.id;
   const instrument = instruments[params.instrument];
   const [student,setStudent] = useState<{id:string;full_name:string;grade:string|null;registration_code:string|null;class_id:string|null}|null>(null);
@@ -263,8 +265,18 @@ export default function StudentInstrumentPage() {
       const savedOfficialData=recordResult.data.official_data && typeof recordResult.data.official_data==='object' ? recordResult.data.official_data as Record<string,unknown> : {};
       fields.forEach(field=>{const saved=savedOfficialData[field.key]??recordResult.data[field.key];next[field.key]=saved==null?'':String(saved);});
     }else{setRecordId(null);setStatus(instrument.statuses[0].value);}
+    if(importId){
+      const {data:importRow}=await supabase.from('document_imports').select('target_instrument,suggested_fields').eq('id',importId).eq('student_id',studentId).maybeSingle();
+      if(importRow && importRow.target_instrument===params.instrument){
+        const suggestions=importRow.suggested_fields as {fields?:{key:string;value:string}[]};
+        (suggestions.fields??[]).forEach(item=>{
+          if(fields.some(field=>field.key===item.key) && !next[item.key]?.trim()) next[item.key]=item.value;
+        });
+        setMessage('Sugestões da IA carregadas nos campos vazios. Revise cada informação antes de salvar.');
+      }
+    }
     setValues(next);setLoading(false);
-  },[studentId,instrument,fields]);
+  },[studentId,instrument,fields,importId,params.instrument]);
 
   useEffect(()=>{void load();},[load]);
 
@@ -283,7 +295,9 @@ export default function StudentInstrumentPage() {
       ? await supabase.from(instrument.table).update(payload).eq('id',recordId).select('id').single()
       : await supabase.from(instrument.table).insert(payload).select('id').single();
     if(result.error){setError('Não foi possível salvar. Confira os campos e tente novamente.');setSaving(false);return;}
-    setRecordId(result.data.id);setMessage('Registro salvo com sucesso.');setSaving(false);
+    setRecordId(result.data.id);
+    if(importId){await supabase.from('document_imports').update({status:'aplicado',applied_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',importId);}
+    setMessage('Registro salvo com sucesso.');setSaving(false);
   }
 
   function printDocument(){if(!schoolBrand?.logoUrl){setError('Para emitir este documento com o padrão institucional, carregue o logotipo em Configurações → Dados Institucionais.');return;}setError('');window.print();}

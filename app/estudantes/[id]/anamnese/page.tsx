@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import DocumentSigners from '@/components/DocumentSigners';
 import InstitutionalPrintHeader from '@/components/InstitutionalPrintHeader';
@@ -52,8 +52,7 @@ const sections: { title: string; description: string; fields: { key: keyof FormD
 
 export default function AnamnesisPage() {
   const params = useParams<{ id: string }>();
-  const searchParams = useSearchParams();
-  const importId = searchParams.get('importId');
+  const [importId,setImportId] = useState<string|null>(null);
   const studentId = params.id;
   const [student, setStudent] = useState<Student | null>(null);
   const [schoolBrand, setSchoolBrand] = useState<SchoolBrand | null>(null);
@@ -122,6 +121,7 @@ export default function AnamnesisPage() {
     setLoading(false);
   }, [studentId,importId]);
 
+  useEffect(() => { setImportId(new URLSearchParams(window.location.search).get('importId')); }, []);
   useEffect(() => { void loadData(); }, [loadData]);
 
   function updateField(key: keyof FormData, value: string) {

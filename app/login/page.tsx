@@ -38,7 +38,7 @@ export default function LoginPage() {
     <main className="login-page login-page-v3">
       <header className="login-v3-header">
         <div className="login-v3-government">
-          <span className="login-v3-sp-mark" aria-hidden="true">SP</span>
+          
           <span><strong>GOVERNO DO ESTADO DE SÃO PAULO</strong><small>Secretaria da Educação</small></span>
         </div>
         <div className="login-v3-school"><small>URE Campinas Leste</small><strong>E.E. Prof. Newton Silva Telles</strong></div>

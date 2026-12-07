@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import DocumentSigners from '@/components/DocumentSigners';
 import InstitutionalPrintHeader from '@/components/InstitutionalPrintHeader';
@@ -210,8 +210,7 @@ const instruments: Record<string, Instrument> = {
 export default function StudentInstrumentPage() {
   const params = useParams<{id:string; instrument:string}>();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const importId = searchParams.get('importId');
+  const [importId,setImportId] = useState<string|null>(null);
   const studentId = params.id;
   const instrument = instruments[params.instrument];
   const [student,setStudent] = useState<{id:string;full_name:string;grade:string|null;registration_code:string|null;class_id:string|null}|null>(null);
@@ -278,6 +277,7 @@ export default function StudentInstrumentPage() {
     setValues(next);setLoading(false);
   },[studentId,instrument,fields,importId,params.instrument]);
 
+  useEffect(()=>{setImportId(new URLSearchParams(window.location.search).get('importId'));},[]);
   useEffect(()=>{void load();},[load]);
 
   function update(key:string,value:string){setValues(current=>({...current,[key]:value}));}

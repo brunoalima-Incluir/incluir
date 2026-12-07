@@ -345,6 +345,10 @@ export default function StudentDetailsPage() {
           {documents.length === 0 ? <div className="students-empty"><strong>Nenhum documento anexado</strong><p>Os arquivos adicionados aparecerão nesta lista.</p></div> : <div className="student-documents-list">{documents.map((document) => <div className="student-document-row" key={document.id}><div className="student-document-icon">{document.category === 'foto' ? '▧' : '▤'}</div><div className="student-document-info"><strong>{document.file_name}</strong><span>{categories.find((item) => item.value === document.category)?.label || 'Documento'} · {formatSize(Number(document.file_size))}</span></div><button className="student-document-action" type="button" onClick={() => void openDocument(document.file_path)}>Abrir</button><button className="student-document-delete" type="button" onClick={() => void deleteDocument(document)}>Excluir</button></div>)}</div>}
         </section>
         <section className="student-next-module">
+          <div><span className="students-eyebrow">INCLUir INTELIGÊNCIA</span><h2>Analisar documentos anexados</h2><p>Use um PDF deste prontuário para sugerir informações nos instrumentos, com revisão antes de salvar.</p></div>
+          <Link href={`/inteligencia?studentId=${studentId}`} className="students-primary-button">Analisar PDF com IA →</Link>
+        </section>
+        <section className="student-next-module">
           <div><span className="students-eyebrow">PRONTUÁRIO PEDAGÓGICO</span><h2>Anamnese</h2><p>Registre as informações compartilhadas pela família para apoiar o planejamento pedagógico.</p></div>
           <Link href={`/estudantes/${studentId}/anamnese`} className="students-primary-button">Acessar anamnese →</Link>
         </section>

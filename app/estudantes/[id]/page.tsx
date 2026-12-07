@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import DocumentSigners from '@/components/DocumentSigners';
+import InstitutionalPrintHeader from '@/components/InstitutionalPrintHeader';
 
 type Student = { id: string; full_name: string; registration_code: string | null; grade: string | null; eligibility_status: string; diagnostic_hypothesis: string | null; support_level: string | null; class_id?: string | null };
 type School = { id:string; name:string; code:string|null; address:string|null; phone:string|null; email:string|null; logo_path:string|null };
@@ -361,7 +362,7 @@ export default function StudentDetailsPage() {
           <div className="student-report-toolbar"><div><span className="students-eyebrow">DOCUMENTO INSTITUCIONAL</span><p>Exportação do prontuário com identificação da unidade escolar.</p></div><button type="button" className="students-primary-button" onClick={exportStudentRecord}>Gerar PDF do prontuário</button></div>
           <div className="no-print"><DocumentSigners documentId={student.id} documentType="student-timeline" onChange={setSelectedSigners}/></div>
           <div className="student-report-print">
-            <header className="student-report-header">{schoolLogoUrl && <img src={schoolLogoUrl} alt="Logotipo da unidade escolar"/>}</header>
+            <InstitutionalPrintHeader school={school ? {...school,logoUrl:schoolLogoUrl} : null}/>
             <div className="student-report-title"><h2>Relatório cronológico do prontuário</h2><p>Documento emitido em {new Date().toLocaleDateString('pt-BR')}</p></div>
             <div className="student-report-student"><strong>Estudante: {student.full_name}</strong><span>RA: {student.registration_code || 'Não informado'}</span><span>Ano/série: {student.grade || 'Não informado'}</span></div>
             <section className="student-report-signatures"><h2>Responsáveis e assinaturas</h2><div>{selectedSigners.length ? selectedSigners.map(person=><div key={person.id}><span/><strong>{person.full_name}</strong><small>{person.role || 'Função não informada'}</small></div>) : <p>Responsáveis não selecionados.</p>}</div></section>

@@ -143,7 +143,6 @@ RETORNE SOMENTE JSON VÁLIDO, sem markdown, neste formato:
       providerOptions: {
         gateway: {
           only: ['vertex'],
-          zeroDataRetention: true,
         },
       },
     });

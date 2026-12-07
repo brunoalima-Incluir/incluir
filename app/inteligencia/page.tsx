@@ -35,6 +35,14 @@ export default function InteligenciaPage(){
   const [analyzing,setAnalyzing]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
+  const [assistantTask,setAssistantTask]=useState('draft');
+  const [assistantTarget,setAssistantTarget]=useState('estudo-de-caso');
+  const [assistantInstructions,setAssistantInstructions]=useState('');
+  const [assistantDraft,setAssistantDraft]=useState('');
+  const [assistantDocumentId,setAssistantDocumentId]=useState('');
+  const [assistantBusy,setAssistantBusy]=useState(false);
+  const [assistantResult,setAssistantResult]=useState('');
+  const [assistantError,setAssistantError]=useState('');
 
   const load=useCallback(async()=>{
     setLoading(true);setError('');
@@ -93,6 +101,34 @@ export default function InteligenciaPage(){
       await load();
     }catch(err){setError(err instanceof Error?err.message:'Falha ao analisar o documento.');}
     finally{setAnalyzing(false);}
+  }
+
+  async function runAssistant(){
+    if(!assistantInstructions.trim()&&!assistantDraft.trim()&&!assistantDocumentId){
+      setAssistantError('Descreva o que precisa, cole um texto ou selecione um PDF.');
+      return;
+    }
+    const selected=documents.find(item=>item.id===assistantDocumentId);
+    const sourceText=assistantDocumentId&&selected?selected.file_name:'texto digitado pelo profissional';
+    const confirmed=window.confirm(
+      'CONFIRMAÇÃO DE ENVIO PARA IA\\n\\nSeu pedido, o texto informado e'+(selected?' o PDF completo ('+sourceText+')':' nenhum PDF')+' serão enviados ao Google Vertex AI pelo Vercel AI Gateway.\\n\\nPara este modelo, o provedor Vertex informa Zero Data Retention e política de não treinamento. O processamento pode ocorrer nos Estados Unidos ou na União Europeia; não há garantia de processamento no Brasil.\\n\\nO conteúdo pode conter dados pessoais sensíveis de estudante. Confirme apenas se possui autorização institucional para este envio.\\n\\nDeseja continuar?'
+    );
+    if(!confirmed)return;
+    setAssistantBusy(true);setAssistantError('');setAssistantResult('');
+    try{
+      const response=await fetch('/api/ai/assist-document',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        task:assistantTask,
+        targetInstrument:assistantTarget,
+        instructions:assistantInstructions,
+        draftText:assistantDraft,
+        documentId:assistantDocumentId||null,
+        confirmSend:true
+      })});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'Não foi possível gerar a proposta.');
+      setAssistantResult(data.text||'');
+    }catch(err){setAssistantError(err instanceof Error?err.message:'Falha ao solicitar apoio da IA.');}
+    finally{setAssistantBusy(false);}
   }
 
   function openTarget(result:ImportResult){
@@ -159,6 +195,47 @@ export default function InteligenciaPage(){
         <button type="button" className="student-document-action" onClick={()=>setCurrent(null)}>Fechar revisão</button>
       </div>
     </section>}
+
+    <section className="students-list-panel">
+      <div className="students-list-heading"><div><span className="students-eyebrow">ASSISTENTE PEDAGÓGICO</span><h2>Redigir, revisar e aprimorar documentos</h2><p>Peça apoio para organizar ideias, melhorar a escrita, analisar barreiras ou propor estratégias pedagógicas com base nas informações fornecidas.</p></div></div>
+      <label className="student-field">O que você deseja fazer?
+        <select value={assistantTask} onChange={event=>setAssistantTask(event.target.value)}>
+          <option value="draft">Redigir uma primeira versão</option>
+          <option value="improve">Aprimorar clareza e linguagem técnica</option>
+          <option value="review">Revisar e identificar lacunas ou contradições</option>
+          <option value="strategies">Sugerir estratégias pedagógicas e apoios</option>
+          <option value="barriers">Identificar barreiras e possibilidades de remoção</option>
+        </select>
+      </label>
+      <label className="student-field">Documento de destino
+        <select value={assistantTarget} onChange={event=>setAssistantTarget(event.target.value)}>
+          {targets.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}
+        </select>
+      </label>
+      <label className="student-field">PDF de referência (opcional)
+        <select value={assistantDocumentId} onChange={event=>setAssistantDocumentId(event.target.value)}>
+          <option value="">Não anexar PDF</option>
+          {documents.map(doc=><option key={doc.id} value={doc.id}>{doc.students?.full_name??'Estudante'} — {doc.file_name}</option>)}
+        </select>
+      </label>
+      <label className="student-field">O que a IA deve fazer? (orientações)
+        <textarea value={assistantInstructions} onChange={event=>setAssistantInstructions(event.target.value)} rows={4} maxLength={5000} placeholder="Ex.: Elabore uma síntese pedagógica para o Estudo de Caso, organizando as informações por participação, aprendizagem, barreiras e apoios. Não acrescente dados que não estejam nas fontes." />
+      </label>
+      <label className="student-field">Texto-base (opcional)
+        <textarea value={assistantDraft} onChange={event=>setAssistantDraft(event.target.value)} rows={7} maxLength={16000} placeholder="Cole aqui um rascunho, observações pedagógicas ou informações já registradas que deseja revisar." />
+      </label>
+      <p className="student-form-note">Limites: 5.000 caracteres nas orientações e 16.000 no texto-base. Se selecionar um PDF, o arquivo completo será enviado após sua confirmação.</p>
+      {assistantError&&<p className="students-alert students-alert-error" role="alert">{assistantError}</p>}
+      <div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:16}}>
+        <button type="button" className="students-primary-button" onClick={()=>void runAssistant()} disabled={assistantBusy}>{assistantBusy?'Preparando proposta…':'Solicitar apoio da IA →'}</button>
+        <button type="button" className="student-document-action" onClick={()=>{setAssistantInstructions('');setAssistantDraft('');setAssistantResult('');setAssistantError('');}}>Limpar campos</button>
+      </div>
+      {assistantResult&&<div style={{marginTop:22}}>
+        <div className="students-list-heading"><div><h3>Proposta gerada para revisão</h3><p>Google Vertex AI · Gemini 2.5 Flash. A proposta não é salva automaticamente no prontuário.</p></div><button type="button" className="student-document-action" onClick={()=>void navigator.clipboard.writeText(assistantResult)}>Copiar texto</button></div>
+        <textarea aria-label="Proposta gerada pela IA" readOnly value={assistantResult} rows={18} style={{width:'100%',whiteSpace:'pre-wrap'}} />
+        <p className="student-form-note">Revise nomes, datas, contexto, fidelidade às fontes e adequação pedagógica antes de utilizar o texto em documento oficial.</p>
+      </div>}
+    </section>
 
     <section className="students-list-panel">
       <div className="students-list-heading"><div><h2>Histórico de importações</h2><p>Registro das análises realizadas e de seu status.</p></div></div>

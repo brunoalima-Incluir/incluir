@@ -1,4 +1,6 @@
 import { generateText } from 'ai';
+import { createGateway } from '@ai-sdk/gateway';
+import { getVercelOidcToken } from '@vercel/oidc';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -62,9 +64,6 @@ export async function POST(request: Request) {
   if (!instructions && !draftText && !documentId) {
     return NextResponse.json({ error: 'Informe o que deseja produzir ou revisar, cole um texto ou selecione um PDF.' }, { status: 400 });
   }
-  if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN) {
-    return NextResponse.json({ error: 'A autenticação do Vercel AI Gateway ainda não está disponível neste ambiente.' }, { status: 503 });
-  }
 
   const content: Array<{type:'text';text:string}|{type:'file';data:Uint8Array;mediaType:'application/pdf';filename:string}> = [];
   let sourceLabel = 'Texto informado pelo profissional';
@@ -121,8 +120,11 @@ ESTRUTURA DA RESPOSTA:
 
   content.unshift({ type:'text', text:prompt });
   try {
+    const gatewayApiKey = process.env.AI_GATEWAY_API_KEY || await getVercelOidcToken();
+    if (!gatewayApiKey) return NextResponse.json({ error: 'Não foi possível obter uma credencial do Vercel AI Gateway neste ambiente.' }, { status: 503 });
+    const gateway = createGateway({ apiKey: gatewayApiKey, baseURL: 'https://ai-gateway.vercel.sh/v3/ai' });
     const result = await generateText({
-      model: MODEL,
+      model: gateway(MODEL),
       messages: [{ role:'user', content }],
       maxOutputTokens: 5000,
       temperature: 0.2,

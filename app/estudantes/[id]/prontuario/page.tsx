@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import DocumentSigners from '@/components/DocumentSigners';
+import InstitutionalPrintHeader from '@/components/InstitutionalPrintHeader';
 
 type Row = Record<string, unknown>;
 type School = { name:string; code:string|null; address:string|null; phone:string|null; email:string|null; logo_path:string|null };
@@ -119,9 +120,7 @@ export default function DigitalAeeRecordPage() {
       {warning&&<p className="students-alert students-alert-error no-print" role="status">{warning}</p>}
       <section className="no-print"><DocumentSigners documentId={student.id} documentType="prontuario" onChange={setSelectedSigners}/></section>
       <article className="aee-dossier-sheet">
-        <header className="aee-dossier-school">
-          {logoUrl&&<img src={logoUrl} alt="Logotipo da unidade escolar"/>}
-        </header>
+        <InstitutionalPrintHeader school={school ? {...school,logoUrl} : null}/>
         <div className="aee-dossier-title"><h2>PRONTUÁRIO DIGITAL AEE</h2><p>Registro pedagógico individual · Documento de acompanhamento escolar</p></div>
         <section className="aee-dossier-student">
           <h3>1. Identificação do estudante</h3>

@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
 export default function LoginPage() {
@@ -11,6 +10,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,7 +20,7 @@ export default function LoginPage() {
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
-        setErrorMessage('Não foi possível entrar. Confira o e-mail e a senha.');
+        setErrorMessage('Não foi possível entrar. Confira o usuário e a senha.');
         return;
       }
       const requestedPath = new URLSearchParams(window.location.search).get('next');
@@ -35,43 +35,47 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="login-page login-page-v3">
-      <header className="login-v3-header">
-        <div className="login-v3-government">
-          
-          <span><strong>GOVERNO DO ESTADO DE SÃO PAULO</strong><small>Secretaria da Educação</small></span>
+    <main className="login-reference">
+      <header className="login-reference-header">
+        <div className="login-reference-government">
+          <div className="login-reference-crest" aria-hidden="true"><span>SP</span></div>
+          <div><strong>GOVERNO DO ESTADO<br/>DE SÃO PAULO</strong><span>Secretaria da Educação</span></div>
         </div>
-        <div className="login-v3-school"><small>URE Campinas Leste</small><strong>E.E. Prof. Newton Silva Telles</strong></div>
+        <div className="login-reference-school">
+          <strong>URE Campinas Leste</strong>
+          <b>E.E. Prof. Newton Silva Telles</b>
+          <span><i>☎</i> (19) 3756-7281 <em/> <i>✉</i> e42614@educacao.sp.gov.br</span>
+          <span><i>●</i> Rua José Paulino, 120 – Jardim Nova Europa – Campinas/SP</span>
+        </div>
       </header>
 
-      <section className="login-v3-main">
-        <div className="login-v3-hero">
-          <div className="login-v3-brand">
-            <img src="/incluir-simbolo.svg" alt="" />
-            <div><strong>INCLUir</strong><small>Gestão da Educação Especial</small></div>
+      <section className="login-reference-stage">
+        <div className="login-reference-hero">
+          <div className="login-reference-brand">
+            <div className="login-reference-wordmark">INCLU<span className="login-reference-puzzle"><i/><i/><i/><i/></span>ir</div>
+            <strong>Gestão da Educação Especial</strong>
+            <p>Planejar • Acompanhar • Incluir</p>
           </div>
-          <p className="login-v3-tagline">Planejar • Acompanhar • Incluir</p>
-          <div className="login-v3-room">
-            <img src="/sala-recursos-incluir.avif" alt="Sala de recursos com estudantes utilizando recursos de acessibilidade e tecnologia assistiva." />
-          </div>
-          <div className="login-v3-slogan">Educação Especial:<br />um direito de todos!</div>
+          <div className="login-reference-room-label">SALA DE<br/>RECURSOS<br/>MULTIFUNCIONAL <span>♥</span></div>
+          <div className="login-reference-callout">Juntos por uma<br/>escola mais inclusiva!</div>
+          <div className="login-reference-slogan">Educação Especial:<br/>um direito de todos!</div>
         </div>
 
-        <aside className="login-v3-panel">
-          <div className="login-v3-welcome">Juntos por uma<br />escola mais inclusiva!</div>
-          <div className="login-v3-card">
-            <div className="login-v3-puzzle" aria-hidden="true"><span>✚</span><span>✚</span><span>✚</span><span>✚</span></div>
-            <div className="login-v3-card-brand">INCLUir</div>
-            <h1>Plataforma de Gestão da<br />Educação Especial</h1>
-            <div className="login-v3-rule" />
-            <form onSubmit={handleSubmit} className="login-form login-v3-form">
-              <label className="login-v3-input"><span aria-hidden="true">●</span><input id="email" type="email" autoComplete="username" placeholder="Usuário" aria-label="Usuário" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-              <label className="login-v3-input"><span aria-hidden="true">▣</span><input id="password" type="password" autoComplete="current-password" placeholder="Senha" aria-label="Senha" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+        <aside className="login-reference-panel">
+          <div className="login-reference-card">
+            <div className="login-reference-puzzle-large"><i/><i/><i/><i/></div>
+            <div className="login-reference-card-brand">INCLUir</div>
+            <h1>Plataforma de Gestão da<br/>Educação Especial</h1>
+            <div className="login-reference-divider"/>
+            <form onSubmit={handleSubmit} className="login-reference-form">
+              <label className="login-reference-field"><span aria-hidden="true">♟</span><input aria-label="Usuário" type="email" autoComplete="username" placeholder="Usuário" required value={email} onChange={event => setEmail(event.target.value)}/></label>
+              <label className="login-reference-field"><span aria-hidden="true">▣</span><input aria-label="Senha" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Senha" required value={password} onChange={event => setPassword(event.target.value)}/><button className="login-reference-eye" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>{showPassword ? '◉' : '◉̸'}</button></label>
               {errorMessage && <p className="login-error" role="alert">{errorMessage}</p>}
-              <button type="submit" disabled={loading}>{loading ? 'Validando acesso...' : <>↪ &nbsp; Acessar</>}</button>
+              <button className="login-reference-submit" type="submit" disabled={loading}>{loading ? 'Validando acesso...' : '⇥  Acessar'}</button>
             </form>
-            <div className="login-v3-accessibility" aria-label="Acessibilidade"><span>♿</span><span>◖</span><span>◉</span><span>♿</span><span>✚</span></div>
-            <p className="login-v3-footer-message">Inclusão se constrói com parceria!</p>
+            <div className="login-reference-forgot">❔ Esqueceu sua senha?</div>
+            <div className="login-reference-accessibility" aria-label="Recursos de acessibilidade"><span>♿</span><span>◖</span><span>◉</span><span>♟</span><span>✚</span></div>
+            <p className="login-reference-footer">Inclusão se constrói com parceria!</p>
           </div>
         </aside>
       </section>

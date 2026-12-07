@@ -38,7 +38,7 @@ export default function LoginPage() {
     <main className="login-reference">
       <header className="login-reference-header">
         <div className="login-reference-government">
-          <div className="login-reference-crest" aria-hidden="true"><span>SP</span></div>
+          <img className="login-reference-crest-image" src="https://www.apta.sp.gov.br/docman/identidade-visual/1885-brasao-governo-do-estado-de-sao-paulo/file" alt="Brasão de Armas oficial do Estado de São Paulo" />
           <div><strong>GOVERNO DO ESTADO<br/>DE SÃO PAULO</strong><span>Secretaria da Educação</span></div>
         </div>
         <div className="login-reference-school">

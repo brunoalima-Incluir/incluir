@@ -27,6 +27,7 @@ const destination=(studentId:string,target:string,importId:string)=>target==='an
 export default function InteligenciaPage(){
   const searchParams=useSearchParams();
   const supabase=useMemo(()=>createClient(),[]);
+  const studentFilter=searchParams.get('studentId');
   const [documents,setDocuments]=useState<StudentDocument[]>([]);
   const [history,setHistory]=useState<ImportHistory[]>([]);
   const [selectedDocumentId,setSelectedDocumentId]=useState('');
@@ -39,10 +40,10 @@ export default function InteligenciaPage(){
 
   const load=useCallback(async()=>{
     setLoading(true);setError('');
-    const [docsResult,historyResult]=await Promise.all([
-      supabase.from('student_documents').select('id,student_id,file_path,file_name,file_size,created_at').eq('mime_type','application/pdf').order('created_at',{ascending:false}).limit(100),
-      supabase.from('document_imports').select('id,student_id,student_document_id,target_instrument,status,created_at,suggested_fields').order('created_at',{ascending:false}).limit(30),
-    ]);
+    let docsQuery=supabase.from('student_documents').select('id,student_id,file_path,file_name,file_size,created_at').eq('mime_type','application/pdf').order('created_at',{ascending:false}).limit(100);
+    let historyQuery=supabase.from('document_imports').select('id,student_id,student_document_id,target_instrument,status,created_at,suggested_fields').order('created_at',{ascending:false}).limit(30);
+    if(studentFilter){docsQuery=docsQuery.eq('student_id',studentFilter);historyQuery=historyQuery.eq('student_id',studentFilter);}
+    const [docsResult,historyResult]=await Promise.all([docsQuery,historyQuery]);
     if(docsResult.error){setError('Não foi possível carregar os PDFs anexados aos prontuários.');setDocuments([]);}
     else{
       const rows=(docsResult.data??[]) as Omit<StudentDocument,'students'>[];
@@ -55,7 +56,7 @@ export default function InteligenciaPage(){
     if(historyResult.error){setHistory([]);}
     else setHistory((historyResult.data??[]) as ImportHistory[]);
     setLoading(false);
-  },[supabase,selectedDocumentId]);
+  },[supabase,selectedDocumentId,studentFilter]);
 
   useEffect(()=>{void load();},[load]);
 

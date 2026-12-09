@@ -1,6 +1,4 @@
-import { generateText } from 'ai';
-import { createGateway } from '@ai-sdk/gateway';
-import { getVercelOidcToken } from '@vercel/oidc';
+import { extractPdfText, GROQ_MODEL, GROQ_PROVIDER, groqChatCompletion } from '@/lib/ai/groq';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -8,8 +6,6 @@ import { NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-const MODEL = 'google/gemini-2.5-flash';
-const PROVIDER = 'Google Vertex AI via Vercel AI Gateway';
 
 const fieldMap: Record<string, string[]> = {
   anamnese: ['interview_date','participants','family_context','development_history','health_information','communication_interaction','autonomy_daily_living','interests_preferences','school_history','family_expectations','other_information'],
@@ -84,8 +80,8 @@ export async function POST(request: Request) {
       student_document_id: document.id,
       target_instrument: target,
       status: 'analisando',
-      ai_provider: PROVIDER,
-      ai_model: MODEL,
+      ai_provider: GROQ_PROVIDER,
+      ai_model: GROQ_MODEL,
       consent_at: new Date().toISOString(),
     })
     .select('id')
@@ -102,15 +98,16 @@ export async function POST(request: Request) {
     if (downloadError || !fileData) throw new Error('Não foi possível acessar o PDF privado anexado ao estudante.');
 
     const bytes = new Uint8Array(await fileData.arrayBuffer());
+    const extracted = await extractPdfText(bytes);
     const allowedFields = fieldMap[target];
-    const prompt = `Analise o PDF anexado para apoiar o preenchimento de um instrumento pedagógico de Educação Especial de uma escola pública brasileira.
+    const prompt = `Analise o texto extraído localmente de um PDF para apoiar o preenchimento de um instrumento pedagógico de Educação Especial de uma escola pública brasileira. Cada bloco começa com [PÁGINA N]; use esse número como referência de página.
 
 INSTRUMENTO DE DESTINO: ${target}
 CAMPOS PERMITIDOS (use somente estas chaves): ${allowedFields.join(', ')}
 
 REGRAS OBRIGATÓRIAS:
 - Não invente, complete por suposição ou deduza dados do estudante.
-- Extraia somente informações explicitamente presentes no PDF.
+- Extraia somente informações explicitamente presentes no texto extraído do PDF.
 - Não transforme hipótese, relato ou informação antiga em fato atual.
 - Não crie diagnóstico, nível de apoio, conclusão clínica ou recomendação que não esteja expressa no documento.
 - Preserve o sentido original e use linguagem pedagógica objetiva e respeitosa.
@@ -128,28 +125,9 @@ RETORNE SOMENTE JSON VÁLIDO, sem markdown, neste formato:
   "notes": ["observações sobre lacunas, conflitos ou limitações"]
 }`;
 
-    const gatewayApiKey = process.env.AI_GATEWAY_API_KEY || await getVercelOidcToken();
-    if (!gatewayApiKey) throw new Error('Não foi possível obter uma credencial do Vercel AI Gateway neste ambiente.');
-    const gateway = createGateway({ apiKey: gatewayApiKey, baseURL: 'https://ai-gateway.vercel.sh/v3/ai' });
-    const result = await generateText({
-      model: gateway(MODEL),
-      messages: [{
-        role: 'user',
-        content: [
-          { type: 'text', text: prompt },
-          { type: 'file', data: bytes, mediaType: 'application/pdf', filename: document.file_name },
-        ],
-      }],
-      maxOutputTokens: 5000,
-      temperature: 0.1,
-      providerOptions: {
-        gateway: {
-          only: ['vertex'],
-        },
-      },
-    });
+    const result = await groqChatCompletion([{ role:'user', content:prompt + '\n\nTEXTO EXTRAÍDO DO PDF:\n' + extracted.text }], 5000, 0.1);
 
-    const parsed = parseModelJson(result.text);
+    const parsed = parseModelJson(result);
     const fields = (parsed.fields ?? [])
       .filter((item) => typeof item.key === 'string' && allowedFields.includes(item.key) && typeof item.value === 'string' && item.value.trim())
       .map((item) => ({
@@ -185,8 +163,8 @@ RETORNE SOMENTE JSON VÁLIDO, sem markdown, neste formato:
       importId: importRow.id,
       studentId: document.student_id,
       targetInstrument: target,
-      provider: PROVIDER,
-      model: MODEL,
+      provider: GROQ_PROVIDER,
+      model: GROQ_MODEL,
       fields,
       notes: suggestedFields.notes,
     });

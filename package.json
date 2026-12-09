@@ -17,7 +17,7 @@
     "ai": "^6.0.0",
     "@ai-sdk/gateway": "^3.0.227",
     "@vercel/oidc": "^4.0.0",
-    "pdfjs-dist": "^6.5.438"
+    "pdfjs-dist": "4.10.38"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",

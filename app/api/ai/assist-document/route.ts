@@ -1,6 +1,4 @@
-import { generateText } from 'ai';
-import { createGateway } from '@ai-sdk/gateway';
-import { getVercelOidcToken } from '@vercel/oidc';
+import { extractPdfText, GROQ_MODEL, GROQ_PROVIDER, groqChatCompletion } from '@/lib/ai/groq';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
@@ -8,8 +6,7 @@ import { NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
-const MODEL = 'google/gemini-2.5-flash';
-const PROVIDER = 'Google Vertex AI via Vercel AI Gateway';
+
 
 const instrumentNames: Record<string,string> = {
   anamnese:'Anamnese',
@@ -65,8 +62,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Informe o que deseja produzir ou revisar, cole um texto ou selecione um PDF.' }, { status: 400 });
   }
 
-  const content: Array<{type:'text';text:string}|{type:'file';data:Uint8Array;mediaType:'application/pdf';filename:string}> = [];
   let sourceLabel = 'Texto informado pelo profissional';
+  let documentText = '';
 
   if (documentId) {
     const { data: document, error: documentError } = await supabase
@@ -81,7 +78,8 @@ export async function POST(request: Request) {
     }
     const { data: fileData, error: downloadError } = await supabase.storage.from('student-files').download(document.file_path);
     if (downloadError || !fileData) return NextResponse.json({ error: 'Não foi possível acessar o PDF privado.' }, { status: 404 });
-    content.push({ type:'file', data:new Uint8Array(await fileData.arrayBuffer()), mediaType:'application/pdf', filename:document.file_name });
+    const extracted = await extractPdfText(new Uint8Array(await fileData.arrayBuffer()));
+    documentText = extracted.text;
     sourceLabel = document.file_name;
   }
 
@@ -97,6 +95,9 @@ ${draftText || '[Não foi fornecido texto-base.]'}
 
 FONTE ANEXADA:
 ${documentId ? sourceLabel : '[Nenhum PDF anexado.]'}
+
+TEXTO EXTRAÍDO LOCALMENTE DO PDF (quando houver):
+${documentText || '[Nenhum PDF anexado.]'}
 
 REGRAS INEGOCIÁVEIS:
 1. Não invente dados, fatos, datas, diagnósticos, resultados, falas, observações, histórico ou participação familiar.
@@ -118,20 +119,10 @@ ESTRUTURA DA RESPOSTA:
 - Termine com "PONTOS PARA CONFERÊNCIA DO PROFESSOR", listando informações ausentes, ambiguidades ou trechos que exigem validação. Se não houver, diga que não foram identificadas lacunas explícitas, sem garantir que o documento esteja completo.
 - Não declare que o documento está aprovado, concluído ou legalmente validado.`;
 
-  content.unshift({ type:'text', text:prompt });
   try {
-    const gatewayApiKey = process.env.AI_GATEWAY_API_KEY || await getVercelOidcToken();
-    if (!gatewayApiKey) return NextResponse.json({ error: 'Não foi possível obter uma credencial do Vercel AI Gateway neste ambiente.' }, { status: 503 });
-    const gateway = createGateway({ apiKey: gatewayApiKey, baseURL: 'https://ai-gateway.vercel.sh/v3/ai' });
-    const result = await generateText({
-      model: gateway(MODEL),
-      messages: [{ role:'user', content }],
-      maxOutputTokens: 5000,
-      temperature: 0.2,
-      providerOptions: { gateway: { only:['vertex'] } },
-    });
-    if (!result.text.trim()) throw new Error('A IA não retornou uma proposta. Tente reformular o pedido.');
-    return NextResponse.json({ text:result.text, provider:PROVIDER, model:MODEL, source:sourceLabel });
+    const result = await groqChatCompletion([{ role:'user', content:prompt }], 5000, 0.2);
+    if (!result.trim()) throw new Error('A IA não retornou uma proposta. Tente reformular o pedido.');
+    return NextResponse.json({ text:result, provider:GROQ_PROVIDER, model:GROQ_MODEL, source:sourceLabel });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Falha ao gerar a proposta.';
     return NextResponse.json({ error:message.slice(0,500) }, { status:502 });

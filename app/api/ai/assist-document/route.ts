@@ -78,8 +78,13 @@ export async function POST(request: Request) {
     }
     const { data: fileData, error: downloadError } = await supabase.storage.from('student-files').download(document.file_path);
     if (downloadError || !fileData) return NextResponse.json({ error: 'Não foi possível acessar o PDF privado.' }, { status: 404 });
-    const extracted = await extractPdfText(new Uint8Array(await fileData.arrayBuffer()));
-    documentText = extracted.text;
+    try {
+      const extracted = await extractPdfText(new Uint8Array(await fileData.arrayBuffer()));
+      documentText = extracted.text;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Não foi possível ler o texto deste PDF.';
+      return NextResponse.json({ error: message }, { status: 422 });
+    }
     sourceLabel = document.file_name;
   }
 

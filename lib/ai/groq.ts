@@ -48,7 +48,6 @@ export async function extractPdfText(bytes: Uint8Array): Promise<{ text: string;
   const loadingTask = pdfjs.getDocument({
     data: new Uint8Array(bytes),
     useSystemFonts: true,
-    isEvalSupported: false,
   });
   const pdf = await loadingTask.promise;
 

@@ -65,14 +65,14 @@ export async function extractPdfText(bytes: Uint8Array): Promise<{ text: string;
         .map((item) => ('str' in item ? item.str : ''))
         .filter(Boolean)
         .join(' ')
-        .replace(/\\s+/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim();
-      if (pageText) pages.push(`[PÁGINA ${pageNumber}]\\n${pageText}`);
+      if (pageText) pages.push(`[PÁGINA ${pageNumber}]\n${pageText}`);
       page.cleanup();
     }
 
-    const text = pages.join('\\n\\n').slice(0, 80_000);
-    if (text.replace(/\\s/g, '').length < 40) {
+    const text = pages.join('\n\n').slice(0, 80_000);
+    if (text.replace(/\s/g, '').length < 40) {
       throw new Error('Não foi possível extrair texto legível deste PDF. Ele pode ser digitalizado como imagem; OCR ainda não está disponível nesta etapa.');
     }
     return { text, pageCount: pdf.numPages };

@@ -77,7 +77,7 @@ export default function InteligenciaPage(){
       if(!active)return;
       if(fetchError||!data){setError('Não foi possível abrir esta análise.');return;}
       const suggested=data.suggested_fields as {fields?:ImportField[];notes?:string[]};
-      setCurrent({importId:data.id,studentId:data.student_id,targetInstrument:data.target_instrument,provider:'Google Vertex AI via Vercel AI Gateway',model:'google/gemini-2.5-flash',fields:suggested.fields??[],notes:suggested.notes??[]});
+      setCurrent({importId:data.id,studentId:data.student_id,targetInstrument:data.target_instrument,provider:'GroqCloud',model:'openai/gpt-oss-20b',fields:suggested.fields??[],notes:suggested.notes??[]});
       setTarget(data.target_instrument);
     })();
     return()=>{active=false;};
@@ -88,7 +88,7 @@ export default function InteligenciaPage(){
     if(!document){setError('Selecione um PDF anexado a um estudante.');return;}
     setError('');setNotice('');setCurrent(null);
     const confirmed=window.confirm(
-      'CONFIRMAÇÃO DE ENVIO PARA IA\n\nO PDF completo será enviado para análise ao Google Vertex AI, por meio do Vercel AI Gateway.\n\nA rota está configurada para usar somente o provedor Vertex com exigência de Zero Data Retention. O provedor informa política de não treinamento para este modelo. O processamento pode ocorrer nos Estados Unidos ou na União Europeia; não há garantia de processamento no Brasil.\n\nO documento pode conter dados pessoais sensíveis de estudante. Confirme somente se você tem autorização institucional para este envio.\n\nDeseja enviar este PDF agora?'
+      'CONFIRMAÇÃO DE ENVIO PARA IA\n\nO texto extraído localmente do PDF será enviado à GroqCloud para análise. O arquivo PDF original não será enviado como anexo.\n\nA Groq informa que, por padrão, entradas e saídas podem ser armazenadas por até 30 dias. A opção Zero Data Retention (ZDR) deve estar habilitada nas configurações da sua conta para reduzir essa retenção, quando aplicável. A Groq informa que não usa os dados dos clientes para treinar seus modelos. O processamento ocorre na infraestrutura da Groq e não há garantia de processamento no Brasil.\n\nO documento pode conter dados pessoais sensíveis de estudante. Confirme somente se você tem autorização institucional para este envio.\n\nDeseja enviar este PDF agora?'
     );
     if(!confirmed)return;
     setAnalyzing(true);
@@ -140,7 +140,7 @@ export default function InteligenciaPage(){
     const notes=item.suggested_fields?.notes??[];
     const studentDocument=documents.find(doc=>doc.id===item.student_document_id);
     if(!studentDocument){setError('O PDF de origem não está mais disponível.');return;}
-    setCurrent({importId:item.id,studentId:item.student_id,targetInstrument:item.target_instrument,provider:'Google Vertex AI via Vercel AI Gateway',model:'google/gemini-2.5-flash',fields,notes});
+    setCurrent({importId:item.id,studentId:item.student_id,targetInstrument:item.target_instrument,provider:'GroqCloud',model:'openai/gpt-oss-20b',fields,notes});
     setTarget(item.target_instrument);
     window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -231,7 +231,7 @@ export default function InteligenciaPage(){
         <button type="button" className="student-document-action" onClick={()=>{setAssistantInstructions('');setAssistantDraft('');setAssistantResult('');setAssistantError('');}}>Limpar campos</button>
       </div>
       {assistantResult&&<div style={{marginTop:22}}>
-        <div className="students-list-heading"><div><h3>Proposta gerada para revisão</h3><p>Google Vertex AI · Gemini 2.5 Flash. A proposta não é salva automaticamente no prontuário.</p></div><button type="button" className="student-document-action" onClick={()=>void navigator.clipboard.writeText(assistantResult)}>Copiar texto</button></div>
+        <div className="students-list-heading"><div><h3>Proposta gerada para revisão</h3><p>GroqCloud · GPT-OSS 20B. A proposta não é salva automaticamente no prontuário.</p></div><button type="button" className="student-document-action" onClick={()=>void navigator.clipboard.writeText(assistantResult)}>Copiar texto</button></div>
         <textarea aria-label="Proposta gerada pela IA" readOnly value={assistantResult} rows={18} style={{width:'100%',whiteSpace:'pre-wrap'}} />
         <p className="student-form-note">Revise nomes, datas, contexto, fidelidade às fontes e adequação pedagógica antes de utilizar o texto em documento oficial.</p>
       </div>}

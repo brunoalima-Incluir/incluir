@@ -50,7 +50,9 @@ export async function extractPdfText(bytes: Uint8Array): Promise<{ text: string;
     import('node:module'),
     import('pdfjs-dist/legacy/build/pdf.mjs'),
   ]);
-  const require = createRequire(import.meta.url);
+  // import.meta.url can point to a generated .next chunk on Vercel; resolve
+  // from the application root so the worker path stays inside node_modules.
+  const require = createRequire(`${process.cwd()}/package.json`);
   pdfjs.GlobalWorkerOptions.workerSrc = require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs');
   const loadingTask = pdfjs.getDocument({
     data: new Uint8Array(bytes),

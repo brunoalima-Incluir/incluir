@@ -44,47 +44,39 @@ export async function groqChatCompletion(
 }
 
 export async function extractPdfText(bytes: Uint8Array): Promise<{ text: string; pageCount: number }> {
-  // Keep PDF.js and its worker as runtime package files instead of bundling the
-  // worker into a Next.js server chunk (which breaks the fake-worker import on Vercel).
-  const [{ createRequire }, pdfjs] = await Promise.all([
-    import('node:module'),
-    import('pdfjs-dist/legacy/build/pdf.mjs'),
-  ]);
-  // import.meta.url can point to a generated .next chunk on Vercel; resolve
-  // from the application root so the worker path stays inside node_modules.
-  const require = createRequire(`${process.cwd()}/package.json`);
-  pdfjs.GlobalWorkerOptions.workerSrc = require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs');
-  const loadingTask = pdfjs.getDocument({
-    data: new Uint8Array(bytes),
-    useSystemFonts: true,
-  });
-  const pdf = await loadingTask.promise;
+  // pdf-parse v2 manages its PDF.js worker for Node/Vercel; avoid manually
+  // resolving PDF.js worker files from Next.js server chunks.
+  const { PDFParse } = await import('pdf-parse');
+  const parser = new PDFParse({ data: bytes });
 
   try {
-    if (pdf.numPages > 100) {
+    const result = await parser.getText() as {
+      text: string;
+      total: number;
+      pages?: Array<{ num?: number; text?: string }>;
+    };
+
+    if (result.total > 100) {
       throw new Error('Este PDF possui mais de 100 páginas. Divida o arquivo em partes menores para análise.');
     }
 
-    const pages: string[] = [];
-    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
-      const page = await pdf.getPage(pageNumber);
-      const content = await page.getTextContent();
-      const pageText = content.items
-        .map((item) => ('str' in item ? item.str : ''))
-        .filter(Boolean)
-        .join(' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-      if (pageText) pages.push(`[PÁGINA ${pageNumber}]\n${pageText}`);
-      page.cleanup();
-    }
+    const pages = (result.pages ?? [])
+      .map((page, index) => {
+        const pageText = (page.text ?? '').replace(/\\s+/g, ' ').trim();
+        return pageText ? `[PÁGINA ${page.num ?? index + 1}]\\n${pageText}` : '';
+      })
+      .filter(Boolean);
 
-    const text = pages.join('\n\n').slice(0, 80_000);
-    if (text.replace(/\s/g, '').length < 40) {
+    const text = (pages.length ? pages.join('\\n\\n') : result.text)
+      .slice(0, 80_000)
+      .trim();
+
+    if (text.replace(/\\s/g, '').length < 40) {
       throw new Error('Não foi possível extrair texto legível deste PDF. Ele pode ser digitalizado como imagem; OCR ainda não está disponível nesta etapa.');
     }
-    return { text, pageCount: pdf.numPages };
+
+    return { text, pageCount: result.total };
   } finally {
-    await loadingTask.destroy();
+    await parser.destroy();
   }
 }

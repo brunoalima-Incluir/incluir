@@ -1,8 +1,8 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  // PDF.js must resolve its worker from node_modules at runtime on Vercel.
-  serverExternalPackages: ['pdfjs-dist'],
+  // Keep the PDF parser as a Node.js runtime dependency on Vercel.
+  serverExternalPackages: ['pdf-parse'],
 };
 
 export default nextConfig;

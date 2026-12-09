@@ -44,7 +44,14 @@ export async function groqChatCompletion(
 }
 
 export async function extractPdfText(bytes: Uint8Array): Promise<{ text: string; pageCount: number }> {
-  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  // Keep PDF.js and its worker as runtime package files instead of bundling the
+  // worker into a Next.js server chunk (which breaks the fake-worker import on Vercel).
+  const [{ createRequire }, pdfjs] = await Promise.all([
+    import('node:module'),
+    import('pdfjs-dist/legacy/build/pdf.mjs'),
+  ]);
+  const require = createRequire(import.meta.url);
+  pdfjs.GlobalWorkerOptions.workerSrc = require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs');
   const loadingTask = pdfjs.getDocument({
     data: new Uint8Array(bytes),
     useSystemFonts: true,

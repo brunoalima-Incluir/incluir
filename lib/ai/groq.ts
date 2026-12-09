@@ -76,6 +76,6 @@ export async function extractPdfText(bytes: Uint8Array): Promise<{ text: string;
     }
     return { text, pageCount: pdf.numPages };
   } finally {
-    await pdf.destroy();
+    await loadingTask.destroy();
   }
 }

@@ -91,12 +91,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Não foi possível registrar a importação com segurança.' }, { status: 500 });
   }
 
+  let failureStage = 'preparação';
   try {
+    failureStage = 'download do PDF';
     const { data: fileData, error: downloadError } = await supabase.storage
       .from('student-files')
       .download(document.file_path);
     if (downloadError || !fileData) throw new Error('Não foi possível acessar o PDF privado anexado ao estudante.');
 
+    failureStage = 'leitura do PDF';
     const bytes = new Uint8Array(await fileData.arrayBuffer());
     const extracted = await extractPdfText(bytes);
     const allowedFields = fieldMap[target];
@@ -125,8 +128,10 @@ RETORNE SOMENTE JSON VÁLIDO, sem markdown, neste formato:
   "notes": ["observações sobre lacunas, conflitos ou limitações"]
 }`;
 
+    failureStage = 'consulta à GroqCloud';
     const result = await groqChatCompletion([{ role:'user', content:prompt + '\n\nTEXTO EXTRAÍDO DO PDF:\n' + extracted.text }], 5000, 0.1);
 
+    failureStage = 'interpretação da resposta da IA';
     const parsed = parseModelJson(result);
     const fields = (parsed.fields ?? [])
       .filter((item) => typeof item.key === 'string' && allowedFields.includes(item.key) && typeof item.value === 'string' && item.value.trim())
@@ -146,6 +151,7 @@ RETORNE SOMENTE JSON VÁLIDO, sem markdown, neste formato:
       notes: Array.isArray(parsed.notes) ? parsed.notes.filter((note): note is string => typeof note === 'string').slice(0, 20) : [],
     };
 
+    failureStage = 'salvamento das sugestões';
     const { error: updateError } = await supabase
       .from('document_imports')
       .update({
@@ -169,7 +175,8 @@ RETORNE SOMENTE JSON VÁLIDO, sem markdown, neste formato:
       notes: suggestedFields.notes,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Falha ao analisar o documento.';
+    const detail = error instanceof Error ? error.message : 'Falha inesperada.';
+    const message = `Falha na etapa: ${failureStage}. ${detail}`;
     await supabase.from('document_imports').update({
       status: 'falhou',
       error_message: message.slice(0, 500),

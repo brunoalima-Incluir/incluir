@@ -111,7 +111,7 @@ export default function InteligenciaPage(){
     const selected=documents.find(item=>item.id===assistantDocumentId);
     const sourceText=assistantDocumentId&&selected?selected.file_name:'texto digitado pelo profissional';
     const confirmed=window.confirm(
-      'CONFIRMAÇÃO DE ENVIO PARA IA\\n\\nSeu pedido, o texto informado e'+(selected?' o PDF completo ('+sourceText+')':' nenhum PDF')+' serão enviados ao Google Vertex AI pelo Vercel AI Gateway.\\n\\nPara este modelo, o provedor Vertex informa Zero Data Retention e política de não treinamento. O processamento pode ocorrer nos Estados Unidos ou na União Europeia; não há garantia de processamento no Brasil.\\n\\nO conteúdo pode conter dados pessoais sensíveis de estudante. Confirme apenas se possui autorização institucional para este envio.\\n\\nDeseja continuar?'
+      'CONFIRMAÇÃO DE ENVIO PARA IA\\n\\nSeu pedido, o texto informado e'+(selected?' o texto extraído localmente do PDF ('+sourceText+')':' nenhum PDF')+' serão enviados à GroqCloud. O arquivo PDF original não será enviado como anexo.\\n\\nA Groq informa que, por padrão, entradas e saídas podem ser armazenadas por até 30 dias. A opção Zero Data Retention (ZDR) deve estar habilitada nas configurações da sua conta para reduzir essa retenção, quando aplicável. A Groq informa que não usa os dados dos clientes para treinar seus modelos. O processamento ocorre na infraestrutura da Groq e não há garantia de processamento no Brasil.\\n\\nO conteúdo pode conter dados pessoais sensíveis de estudante. Confirme apenas se possui autorização institucional para este envio.\\n\\nDeseja continuar?'
     );
     if(!confirmed)return;
     setAssistantBusy(true);setAssistantError('');setAssistantResult('');
